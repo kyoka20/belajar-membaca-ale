@@ -92,7 +92,10 @@
     <div class="advWrap on" id="advWrap">
       <div class="advTopBar">
         <div class="advQuest" id="advQuest">🎯 Cari huruf <b>A</b></div>
-        <button class="pill" id="advRepeatMission">🔊 Ulangi Misi</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="pill" id="advRepeatMission" style="font-size:14px;padding:5px 11px">🔊 Misi</button>
+          <button class="pill" id="advJumpGames" style="font-size:14px;padding:5px 11px">🎮 Game Lain ↓</button>
+        </div>
       </div>
       <div class="advStage" id="advStage">
         <div class="advHud">
@@ -103,7 +106,9 @@
           <canvas id="advMini" width="120" height="120"></canvas>
           <div class="advMiniBtns">
             <button id="advZoomBtn" title="Ubah jarak kamera">🔍 Luas</button>
-            <button id="advFullBtn" title="Layar penuh 3D">⛶ Penuh</button>
+            <button id="advFullBtn" class="advIconBtn" aria-label="Layar penuh 3D" title="Layar penuh 3D">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
           </div>
         </div>
         <div class="advCardPop" id="advCardPop"></div>

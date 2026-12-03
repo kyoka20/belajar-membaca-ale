@@ -5,8 +5,10 @@
   --card:#FFFFFF; --shadow:0 6px 0 rgba(46,42,74,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;overflow-x:hidden;overscroll-behavior-y:contain}
+html{margin:0;overflow-y:auto}
+body{overflow-x:clip;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+main,.gmenu,.gCatRow,.advHero,.advTopBar{touch-action:pan-y}
 body{
   font-family:'Fredoka',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
   padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
@@ -79,7 +81,7 @@ section.on{display:block}
 .pill.on{background:var(--yellow)}
 
 /* Huruf A-Z Unified */
-.big,.advWrap,.q{scroll-margin-top:86px}
+.big,.advWrap,.q,.gCatRow{scroll-margin-top:86px}
 .big{
   background:var(--card);border-radius:30px;box-shadow:var(--shadow);
   padding:18px 16px;text-align:center;margin-bottom:14px;position:relative;
@@ -242,12 +244,19 @@ section.on{display:block}
   width:78px;height:78px;border-radius:50%;box-shadow:0 4px 12px rgba(46,42,74,.25);
   background:rgba(82,194,255,.85);pointer-events:none;
 }
-.advMiniBtns{display:flex;gap:6px}
+.advMiniBtns{display:flex;gap:6px;align-items:center}
 .advMiniBtns button{
   font-family:inherit;border:0;background:rgba(255,255,255,.92);color:var(--ink);
   border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer;
   box-shadow:0 3px 0 rgba(46,42,74,.16);
 }
+.advMiniBtns button.advIconBtn{
+  width:38px;height:38px;padding:0;border-radius:12px;
+  background:rgba(46,42,74,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1.5px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 3px 10px rgba(46,42,74,.18);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.advMiniBtns button.advIconBtn svg{width:20px;height:20px;display:block}
 .advMiniBtns button:active{transform:scale(.92)}
 .advWrap.full{
   position:fixed;inset:0;z-index:65;margin:0;border-radius:0;padding:10px;
@@ -677,9 +686,10 @@ body.kid .kidOff{display:block}
   .tile{font-size:36px;border-radius:18px}
   .advHero{padding:14px}
   .advHero img{width:58px;height:58px}
-  .advStage{height:min(58vh,430px);min-height:310px}
+  .advStage{height:min(46vh,360px);min-height:270px}
   #advMini{width:64px;height:64px}
   .advMiniBtns button{font-size:12px;padding:4px 8px}
+  .advMiniBtns button.advIconBtn{width:36px;height:36px;padding:0}
   .advPortalPop{padding:8px 12px;gap:8px}
   .advPortalPop .apEmo{font-size:34px}
   .advPortalPop .apInfo b{font-size:15px}
