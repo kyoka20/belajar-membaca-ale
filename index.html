@@ -242,5 +242,10 @@
 <script src="three.min.js"></script>
 <script src="adventure3d.js"></script>
 <script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('androidplatform.net')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
 </body>
 </html>

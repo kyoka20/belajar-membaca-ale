@@ -1,11 +1,16 @@
 package com.ale.belajarmembaca;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -18,9 +23,26 @@ import androidx.webkit.WebViewAssetLoader;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
+    private static final String LIVE_URL = "https://kyoka20.github.io/belajar-membaca-ale/";
+    private static final String OFFLINE_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+
     private WebView webView;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private boolean fellBackOffline = false;
+
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network net = cm.getActiveNetwork();
+            if (net == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -42,6 +64,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         s.setLoadWithOverviewMode(true);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setWebChromeClient(new WebChromeClient());
@@ -53,12 +76,37 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                if ("appassets.androidplatform.net".equals(request.getUrl().getHost())) {
+                    return assetLoader.shouldInterceptRequest(request.getUrl());
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame() && !fellBackOffline) {
+                    fellBackOffline = true;
+                    view.loadUrl(OFFLINE_URL);
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+                if (request.isForMainFrame() && errorResponse.getStatusCode() >= 400 && !fellBackOffline) {
+                    fellBackOffline = true;
+                    view.loadUrl(OFFLINE_URL);
+                }
             }
         });
 
         webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+
+        if (isOnline()) {
+            webView.loadUrl(LIVE_URL);
+        } else {
+            fellBackOffline = true;
+            webView.loadUrl(OFFLINE_URL);
+        }
     }
 
     @Override

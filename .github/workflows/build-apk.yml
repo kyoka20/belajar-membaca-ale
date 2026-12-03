@@ -29,7 +29,7 @@ jobs:
       - name: Bundle web assets into Android APK
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp index.html style.css app.js adventure3d.js three.min.js manifest.json android/app/src/main/assets/www/
+          cp index.html style.css app.js adventure3d.js three.min.js manifest.json sw.js android/app/src/main/assets/www/
           cp -r images icons android/app/src/main/assets/www/
 
       - name: Build Android APK
