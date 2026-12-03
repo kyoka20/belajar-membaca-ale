@@ -227,14 +227,33 @@
 </div>
 
 <div class="party" id="party"></div>
-<button class="kidOff hold" id="kidOff"><span class="hf"></span><span class="hl">🔓 Tahan 2,5 dtk</span></button>
+<button class="kidOff" id="kidOff">🔓 PIN</button>
 <div class="rest" id="rest">
   <img id="restImg" alt="Ale"><div class="rz">💤</div>
   <div class="rt">Ale hebat hari ini!</div>
   <div class="rs" id="restStars"></div>
   <div class="rm">Waktunya istirahat dulu ya 😴<br>Main lagi nanti!</div>
   <div class="rcool" id="restCool">⏳ Main lagi dalam 6 jam</div>
-  <button class="btn alt hold" id="restGo"><span class="hf"></span><span class="hl">👨‍👩‍👧 Orang tua: tahan 3 detik untuk buka</span></button>
+  <button class="restPinBtn" id="restPinBtn" aria-label="Buka dengan PIN Orang Tua" title="PIN Orang Tua">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<!-- MODAL PIN ORANG TUA (Tersembunyi) -->
+<div class="modal" id="pinModal">
+  <div class="modalCard pinCard">
+    <div class="modalHead">
+      <h3 id="pinTitle">🔒 PIN Orang Tua</h3>
+      <button class="closeBtn" id="closePin">✕</button>
+    </div>
+    <div class="pinDots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pinPad" id="pinPad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clr" class="alt">C</button><button data-k="0">0</button><button data-k="del" class="alt">⌫</button>
+    </div>
+  </div>
 </div>
 <div class="confetti" id="confetti"></div>
 <div class="toast" id="toast"></div>

@@ -619,6 +619,35 @@ body.kid .kidOff{display:block}
 .rest .rm{font-size:18px;opacity:.92;line-height:1.45;max-width:400px}
 .rest .rcool{background:rgba(255,255,255,.14);border-radius:18px;padding:10px 18px;font-size:18px;font-weight:700;margin:6px 0 14px}
 .rest .btn{font-size:16px}
+.restPinBtn{
+  position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));
+  width:42px;height:42px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s,color .15s,transform .1s;
+}
+.restPinBtn svg{width:20px;height:20px;display:block}
+.restPinBtn:active{transform:scale(.9);background:rgba(255,255,255,.2);color:#fff}
+
+/* PIN Modal */
+#pinModal{z-index:85}
+.pinCard{max-width:330px;text-align:center}
+.pinDots{display:flex;justify-content:center;gap:12px;margin:8px 0 18px}
+.pinDots i{
+  width:16px;height:16px;border-radius:50%;background:#E4DFF2;
+  transition:transform .15s,background .15s;display:inline-block;
+}
+.pinDots i.on{background:var(--purple);transform:scale(1.18)}
+.pinDots.err{animation:shake .38s}
+.pinDots.err i{background:var(--red)}
+.pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pinPad button{
+  font-family:inherit;border:0;background:#F4F1FC;color:var(--ink);
+  border-radius:18px;height:56px;font-size:24px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 0 rgba(46,42,74,.1);transition:transform .08s,background .1s;
+}
+.pinPad button.alt{background:#ECE8F6;font-size:19px;color:var(--muted)}
+.pinPad button:active{transform:translateY(2px);background:var(--yellow)}
 
 /* Parent Settings Modal */
 .modal{

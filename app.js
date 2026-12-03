@@ -1199,11 +1199,49 @@ setInterval(()=>{
   }
 },1000);
 
+/* ===== Gerbang PIN Orang Tua (PIN tersembunyi: 131257) ===== */
+const PARENT_PIN='131257';
+const pinModal=document.getElementById('pinModal');
+const pinDotsEl=document.getElementById('pinDots');
+let pinVal='', pinOnOk=null;
+function updPinDots(){
+  pinDotsEl.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<pinVal.length));
+}
+function askPin(title, onSuccess){
+  pinVal=''; pinOnOk=onSuccess;
+  document.getElementById('pinTitle').textContent=title||'🔒 PIN Orang Tua';
+  pinDotsEl.classList.remove('err');
+  updPinDots();
+  pinModal.classList.add('on');
+}
+function closePin(){pinModal.classList.remove('on');pinVal='';pinOnOk=null;}
+document.getElementById('closePin').onclick=closePin;
+pinModal.onclick=e=>{if(e.target===pinModal)closePin();};
+document.querySelectorAll('#pinPad button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k;
+  if(k==='clr'){pinVal='';updPinDots();return;}
+  if(k==='del'){pinVal=pinVal.slice(0,-1);updPinDots();return;}
+  if(pinVal.length>=PARENT_PIN.length)return;
+  pinVal+=k; tone(700+pinVal.length*60,0,.04,'sine',.07); updPinDots();
+  if(pinVal.length===PARENT_PIN.length){
+    if(pinVal===PARENT_PIN){
+      const fn=pinOnOk;
+      tone(880,0,.08,'triangle',.1);tone(1175,.07,.14,'triangle',.1);
+      closePin();
+      if(fn)fn();
+    }else{
+      boop();
+      pinDotsEl.classList.remove('err');pinDotsEl.offsetHeight;pinDotsEl.classList.add('err');
+      setTimeout(()=>{pinVal='';pinDotsEl.classList.remove('err');updPinDots();},420);
+    }
+  }
+});
+
 /* Settings modal controls */
 const modal=document.getElementById('settingsModal');
 function openSettings(){updSettingsUI();modal.classList.add('on');}
 function closeSettings(){modal.classList.remove('on');}
-holdBtn(document.getElementById('gearBtn'),openSettings,2500,()=>toast('👨‍👩‍👧 Tahan ikon ⚙️ selama 2,5 detik untuk Pengaturan Orang Tua'));
+document.getElementById('gearBtn').onclick=()=>askPin('⚙️ PIN Pengaturan Ortu',openSettings);
 document.getElementById('closeSet').onclick=closeSettings;
 modal.onclick=e=>{if(e.target===modal)closeSettings();};
 
@@ -1223,12 +1261,12 @@ function kidOn(){
 function kidOff(){document.body.classList.remove('kid');
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
 document.getElementById('kidOnBtn').onclick=kidOn;
-holdBtn(document.getElementById('kidOff'),()=>{kidOff();toast('Mode Anak dimatikan');},2500);
-holdBtn(document.getElementById('restGo'),()=>{
+document.getElementById('kidOff').onclick=()=>askPin('🔓 PIN Keluar Mode Anak',()=>{kidOff();toast('Mode Anak dimatikan');});
+document.getElementById('restPinBtn').onclick=()=>askPin('🔒 Buka Layar Istirahat',()=>{
   ST.coolUntil=0;ST.usedSec=0;saveST();
   document.getElementById('rest').classList.remove('on');
   toast('Layar istirahat dibuka oleh orang tua');
-},3000);
+});
 holdBtn(document.getElementById('kolReset'),()=>{MAST={};saveM();lastPick='';renderKol();updAdvHeroStats();toast('Progres huruf dimulai dari awal');},3000);
 document.addEventListener('contextmenu',e=>{if(document.body.classList.contains('kid'))e.preventDefault();});
 
