@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.6
+
+      - name: Bundle web assets into Android APK
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html style.css app.js adventure3d.js three.min.js manifest.json android/app/src/main/assets/www/
+          cp -r images icons android/app/src/main/assets/www/
+
+      - name: Build Android APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/BelajarMembacaAle.apk
+
+      - name: Publish Release with APK Download Link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Belajar Membaca Ale v1.0.0 (Android APK)
+          body: |
+            Aplikasi **Belajar Membaca Ale** untuk HP & Tablet Android (100% bisa jalan offline, termasuk mode Petualangan 3D & suara Bahasa Indonesia).
+            
+            **Cara install di Android:**
+            1. Unduh file `BelajarMembacaAle.apk` di bawah.
+            2. Ketuk file yang selesai diunduh → pilih **Install** (izinkan *Install unknown apps* bila diminta).
+          files: dist/BelajarMembacaAle.apk
+          make_latest: true

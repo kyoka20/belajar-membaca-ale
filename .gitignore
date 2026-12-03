@@ -1,0 +1,8 @@
+belajar-membaca.zip
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+dist/
+.DS_Store
+Thumbs.db
