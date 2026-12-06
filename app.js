@@ -93,7 +93,7 @@ const _seenW=new Set();
 for(const w of WORDS){const k=w[0].toLowerCase();if(!_seenW.has(k)){_seenW.add(k);UNIQUE_WORDS.push(w);}}
 const color=i=>COLORS[i%COLORS.length];
 
-/* ---------- Suara (tetap pertahankan suara robotic kesukaan Ale!) ---------- */
+/* ---------- Suara (suara Google Translate / robotic kesukaan Ale!) ---------- */
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let voice=null, VOICES=[];
 const FEM=/damayanti|gadis|female|wanita|perempuan|google bahasa indonesia|id-id-x-idc|id-id-x-ide|id-id-x-dfz/i;
@@ -106,11 +106,62 @@ function pickVoice(){
   let saved='';try{saved=localStorage.getItem('voice')||''}catch(e){}
   voice=VOICES.find(v=>saved&&(v.voiceURI===saved||v.name===saved))||VOICES[0]||null;
   const b=document.getElementById('voiceBtn');
-  if(b)b.textContent=`🗣️ Suara: ${voice?shortV(voice):'Bawaan HP'}${VOICES.length>1?' ↻':''}`;
+  if(b)b.textContent=IS_IOS?'🗣️ Suara: Google ID':`🗣️ Suara: ${voice?shortV(voice):'Google ID'}${VOICES.length>1?' ↻':''}`;
 }
 const shortV=v=>v.name.replace(/microsoft|google|online|\(natural\)|bahasa|indonesian?|\(indonesia\)/gi,'').replace(/[-–]\s*$/,'').trim()||v.name;
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 let toastShown=false, speakingN=0;
+
+// Reusable HTMLAudioElement untuk suara Google Translate TTS (andal di iPhone & tembus silent switch!)
+const gAudio=new Audio();
+gAudio.playsInline=true;
+gAudio.preload='auto';
+let gAudioSeq=0, gAudioUnlocked=false, gAudioDone=null;
+const SILENT_WAV='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+function stopSpeak(){
+  gAudioSeq++;
+  try{gAudio.pause();}catch(e){}
+  if(gAudioDone){const fn=gAudioDone;gAudioDone=null;fn();}
+  if('speechSynthesis' in window){try{speechSynthesis.cancel();}catch(e){}}
+}
+function cleanTTS(t){
+  return String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim().slice(0,190);
+}
+function playGoogleTTS(text,opts={}){
+  const q=cleanTTS(text);
+  if(!q)return Promise.resolve(true);
+  return new Promise(res=>{
+    if(!opts.queue){
+      gAudioSeq++;
+      if(gAudioDone){const fn=gAudioDone;gAudioDone=null;fn();}
+    }
+    const seq=++gAudioSeq;
+    const rate=Math.max(0.75,Math.min(1.12,(opts.rate||0.88)+0.08));
+    const url='https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=id&client=gtx&q='+encodeURIComponent(q);
+    let fin=false, timer=null;
+    const finish=(ok)=>{
+      if(fin)return;fin=true;clearTimeout(timer);
+      if(gAudioDone===cancelFinish)gAudioDone=null;
+      speakingN=Math.max(0,speakingN-1);
+      res(ok);
+    };
+    const cancelFinish=()=>finish(true);
+    gAudioDone=cancelFinish;
+    speakingN++;
+    gAudio.onended=()=>finish(true);
+    gAudio.onerror=()=>finish(false);
+    gAudio.onloadedmetadata=()=>{try{gAudio.playbackRate=rate;}catch(e){}};
+    try{
+      gAudio.src=url;
+      gAudio.playbackRate=rate;
+      const p=gAudio.play();
+      if(p&&typeof p.then==='function'){
+        p.then(()=>{if(seq===gAudioSeq)try{gAudio.playbackRate=rate;}catch(e){}}).catch(()=>finish(false));
+      }
+      timer=setTimeout(()=>finish(true),Math.max(3800,q.length*115));
+    }catch(e){finish(false);}
+  });
+}
 function say(text,opts={}){
   return new Promise(res=>{
     // Native Android APK TextToSpeech bridge (jaminan suara robotic Indonesia di WebView!)
@@ -123,24 +174,30 @@ function say(text,opts={}){
         return;
       }catch(e){}
     }
-    if(!('speechSynthesis' in window)){toast('Perangkat ini belum mendukung suara 😊');return res();}
-    try{
-      if(!voice)pickVoice();
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang='id-ID'; if(voice)u.voice=voice;
-      u.rate=opts.rate||0.82; u.pitch=1.15;
-      window._lastUtt=u;
-      let fin=false;const end=()=>{if(fin)return;fin=true;speakingN=Math.max(0,speakingN-1);res();};
-      u.onend=end; u.onerror=end;
-      const needCancel=!opts.queue&&(speechSynthesis.speaking||speechSynthesis.pending);
-      if(needCancel) speechSynthesis.cancel();
-      if(speechSynthesis.paused) speechSynthesis.resume();
-      speakingN++;
-      const go=()=>{try{speechSynthesis.speak(u);}catch(e){end();}};
-      if(IS_IOS&&needCancel) setTimeout(go,45); else go();
-      if(!voice&&!toastShown){toastShown=true;toast('Suara Bahasa Indonesia belum terpasang, memakai suara bawaan.');}
-      setTimeout(end,Math.max(3500,text.length*110));
-    }catch(e){res();}
+    // Di iPhone atau saat perangkat belum punya suara Indonesia, pakai suara Google Translate TTS!
+    const useGoogle=(IS_IOS||!voice)&&(navigator.onLine!==false);
+    const fallbackSpeech=()=>{
+      if(!('speechSynthesis' in window)){if(!toastShown){toastShown=true;toast('Perangkat ini belum mendukung suara 😊');}return res();}
+      try{
+        if(!voice)pickVoice();
+        const u=new SpeechSynthesisUtterance(text);
+        u.lang='id-ID'; if(voice)u.voice=voice;
+        u.rate=opts.rate||0.82; u.pitch=1.15;
+        window._lastUtt=u;
+        let fin=false;const end=()=>{if(fin)return;fin=true;speakingN=Math.max(0,speakingN-1);res();};
+        u.onend=end; u.onerror=end;
+        if(!opts.queue&&(speechSynthesis.speaking||speechSynthesis.pending)) speechSynthesis.cancel();
+        if(speechSynthesis.paused) speechSynthesis.resume();
+        speakingN++;
+        speechSynthesis.speak(u);
+        setTimeout(end,Math.max(3500,text.length*110));
+      }catch(e){res();}
+    };
+    if(useGoogle){
+      playGoogleTTS(text,opts).then(ok=>{if(ok)res(); else fallbackSpeech();});
+      return;
+    }
+    fallbackSpeech();
   });
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
@@ -271,7 +328,7 @@ document.getElementById('sylWordCard').onclick=()=>{
   sylExIdx++;tone(880,0,.08,'triangle',.12);renderSylWord(activeSyl,true);
 };
 document.getElementById('sayAllSyl').onclick=async()=>{
-  speechSynthesis&&speechSynthesis.cancel();
+  stopSpeak();
   const btns=[...document.querySelectorAll('#syl button')];
   for(const b of btns){b.style.transform='scale(1.12)';await say(b.textContent,{rate:.72,queue:true});b.style.transform='';}
 };
@@ -329,8 +386,13 @@ function unlockIOSAudio(){
     const b=a.createBuffer(1,1,22050), s=a.createBufferSource();
     s.buffer=b; s.connect(a.destination); s.start(0);
   }catch(e){}
-  if(IS_IOS&&'speechSynthesis' in window){
-    try{pickVoice();const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u);}catch(e){}
+  if(!gAudioUnlocked&&!gAudio.src){
+    gAudioUnlocked=true;
+    try{
+      gAudio.src=SILENT_WAV;
+      const p=gAudio.play();
+      if(p&&typeof p.catch==='function')p.catch(()=>{});
+    }catch(e){}
   }
 }
 document.addEventListener('touchstart',unlockIOSAudio,{once:true,passive:true});
@@ -1309,7 +1371,8 @@ function updMus(){const b=document.getElementById('musBtn');if(b){b.textContent=
 document.getElementById('musBtn').onclick=()=>{musOn=!musOn;try{localStorage.setItem('mus',musOn?'1':'0')}catch(e){}musOn?musStart():musStop();updMus();};
 updMus();
 document.getElementById('voiceBtn').onclick=()=>{pickVoice();
-  if(VOICES.length<2){say('Halo Ale! Ayo belajar membaca!');toast(VOICES.length?'HP ini hanya punya 1 suara Bahasa Indonesia.':'Suara Bahasa Indonesia belum terpasang.');return;}
+  if(IS_IOS){say('Halo Ale! Ayo belajar membaca!');toast('Memakai suara Google Bahasa Indonesia 🔊');return;}
+  if(VOICES.length<2){say('Halo Ale! Ayo belajar membaca!');toast(VOICES.length?'HP ini hanya punya 1 suara Bahasa Indonesia.':'Memakai suara Google Bahasa Indonesia 🔊');return;}
   const i=VOICES.indexOf(voice);voice=VOICES[(i+1)%VOICES.length];
   try{localStorage.setItem('voice',voice.voiceURI||voice.name)}catch(e){}
   document.getElementById('voiceBtn').textContent=`🗣️ Suara: ${shortV(voice)} ↻`;
