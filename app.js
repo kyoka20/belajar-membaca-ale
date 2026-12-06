@@ -94,6 +94,7 @@ for(const w of WORDS){const k=w[0].toLowerCase();if(!_seenW.has(k)){_seenW.add(k
 const color=i=>COLORS[i%COLORS.length];
 
 /* ---------- Suara (tetap pertahankan suara robotic kesukaan Ale!) ---------- */
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let voice=null, VOICES=[];
 const FEM=/damayanti|gadis|female|wanita|perempuan|google bahasa indonesia|id-id-x-idc|id-id-x-ide|id-id-x-dfz/i;
 const MALE=/ardi|\bmale|pria|laki|id-id-x-idd/i;
@@ -124,13 +125,19 @@ function say(text,opts={}){
     }
     if(!('speechSynthesis' in window)){toast('Perangkat ini belum mendukung suara 😊');return res();}
     try{
+      if(!voice)pickVoice();
       const u=new SpeechSynthesisUtterance(text);
       u.lang='id-ID'; if(voice)u.voice=voice;
       u.rate=opts.rate||0.82; u.pitch=1.15;
+      window._lastUtt=u;
       let fin=false;const end=()=>{if(fin)return;fin=true;speakingN=Math.max(0,speakingN-1);res();};
       u.onend=end; u.onerror=end;
-      if(!opts.queue) speechSynthesis.cancel();
-      speakingN++;speechSynthesis.speak(u);
+      const needCancel=!opts.queue&&(speechSynthesis.speaking||speechSynthesis.pending);
+      if(needCancel) speechSynthesis.cancel();
+      if(speechSynthesis.paused) speechSynthesis.resume();
+      speakingN++;
+      const go=()=>{try{speechSynthesis.speak(u);}catch(e){end();}};
+      if(IS_IOS&&needCancel) setTimeout(go,45); else go();
       if(!voice&&!toastShown){toastShown=true;toast('Suara Bahasa Indonesia belum terpasang, memakai suara bawaan.');}
       setTimeout(end,Math.max(3500,text.length*110));
     }catch(e){res();}
@@ -311,13 +318,30 @@ const sylsOf=w=>w[2]||[w[0].slice(0,2),w[0].slice(2,4)];
 
 /* Bunyi efek */
 let AC=null;
-function tone(f,t,d,type='triangle',v=.18){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
-  const s=AC.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.05);}catch(e){}}
+function getAC(){
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function unlockIOSAudio(){
+  try{
+    const a=getAC();
+    const b=a.createBuffer(1,1,22050), s=a.createBufferSource();
+    s.buffer=b; s.connect(a.destination); s.start(0);
+  }catch(e){}
+  if(IS_IOS&&'speechSynthesis' in window){
+    try{pickVoice();const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u);}catch(e){}
+  }
+}
+document.addEventListener('touchstart',unlockIOSAudio,{once:true,passive:true});
+document.addEventListener('pointerdown',unlockIOSAudio,{once:true,passive:true});
+function tone(f,t,d,type='triangle',v=.18){try{const a=getAC();
+  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(a.destination);
+  const s=a.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.05);}catch(e){}}
 const tada=()=>{const k=Math.pow(2,Math.min(Math.max(streak-1,0),7)/12);[523,659,784,1047].forEach((f,i)=>tone(f*k,i*.11,i===3?.6:.2));};
-function swoosh(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+function swoosh(){try{const a=getAC();const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
   o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1100,t+.14);
-  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18);}catch(e){}}
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.18);}catch(e){}}
 const boop=()=>{tone(300,0,.18,'sine',.15);tone(220,.12,.25,'sine',.15);};
 const popS=()=>tone(900,0,.08,'square',.08);
 
@@ -455,10 +479,10 @@ function updStreak(){document.getElementById('streak').textContent=streak>1?`�
 function stamp(b,sym){const m=document.createElement('span');m.className='mark';m.textContent=sym;b.appendChild(m);return m;}
 function bubble(b,txt){const r=b.getBoundingClientRect();const d=document.createElement('div');d.className='bubble';d.textContent=txt;
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
-function boing(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
-  [[520,180,0],[400,140,.22]].forEach(([f1,f2,dt])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';
+function boing(){try{const a=getAC();const t=a.currentTime;
+  [[520,180,0],[400,140,.22]].forEach(([f1,f2,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type='square';
     o.frequency.setValueAtTime(f1,t+dt);o.frequency.exponentialRampToValueAtTime(f2,t+dt+.2);
-    g.gain.setValueAtTime(.08,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+.22);o.connect(g);g.connect(AC.destination);o.start(t+dt);o.stop(t+dt+.25);});}catch(e){}}
+    g.gain.setValueAtTime(.08,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+.22);o.connect(g);g.connect(a.destination);o.start(t+dt);o.stop(t+dt+.25);});}catch(e){}}
 function wrong(b){guardUntil=Date.now()+900;boing();if(navigator.vibrate)try{navigator.vibrate(100)}catch(e){}
   streak=0;updStreak();b.classList.add('wrong');const m=stamp(b,'❌');
   bubble(b,rnd(['Ups! 🙈','Bukan itu 😜','Oops! 🙊','Eits! 🤭']));
@@ -482,12 +506,12 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,.it'))r
 const MOS_SVG=`<svg class="ms" viewBox="0 0 90 66"><g stroke="#3A3042" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M40 40l-8 14-6 4"/><path d="M46 42l-2 16-6 6"/><path d="M52 42l6 14 8 4"/><path d="M36 26l-6-12-6-4"/><path d="M34 27l-12-8"/></g><g class="wg"><ellipse cx="48" cy="16" rx="11" ry="17" fill="#E3F4FF" opacity=".85" stroke="#9CC9E8" stroke-width="1.5"/><ellipse cx="60" cy="19" rx="9" ry="14" fill="#E3F4FF" opacity=".75" stroke="#9CC9E8" stroke-width="1.5"/></g><ellipse cx="64" cy="36" rx="18" ry="9" fill="#6E5D78" transform="rotate(14 64 36)"/><path d="M56 30l-3 13M64 32l-3 13M72 35l-3 12" stroke="#4A3F55" stroke-width="2.5" stroke-linecap="round"/><circle cx="45" cy="34" r="9.5" fill="#5C4C68"/><circle cx="31" cy="32" r="8.5" fill="#5C4C68"/><circle cx="29" cy="30" r="5" fill="#fff"/><circle cx="28" cy="30.5" r="2.8" fill="#2E2A4A"/><circle cx="27" cy="29.3" r="1" fill="#fff"/><path d="M23 35L5 42" stroke="#3A3042" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="37" r="1.8" fill="#FF9DBB" opacity=".8"/></svg>`;
 const CICAK_SVG=`<svg viewBox="0 0 120 170"><g class="tailw"><path d="M60 120C66 140 72 152 60 164C50 172 40 170 36 182" stroke="#C9A372" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M60 120C66 140 72 152 60 164C50 172 40 170 36 182" stroke="#E6CB9E" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="6 7"/></g><g stroke="#C9A372" stroke-width="8" stroke-linecap="round" fill="none"><path d="M47 72Q30 66 20 52"/><path d="M73 72Q90 66 100 52"/><path d="M47 112Q28 118 18 132"/><path d="M73 112Q92 118 102 132"/></g><g fill="#C9A372"><circle cx="15" cy="47" r="4.5"/><circle cx="22" cy="44" r="4.5"/><circle cx="14" cy="55" r="4.5"/><circle cx="105" cy="47" r="4.5"/><circle cx="98" cy="44" r="4.5"/><circle cx="106" cy="55" r="4.5"/><circle cx="12" cy="134" r="4.5"/><circle cx="18" cy="140" r="4.5"/><circle cx="13" cy="127" r="4.5"/><circle cx="108" cy="134" r="4.5"/><circle cx="102" cy="140" r="4.5"/><circle cx="107" cy="127" r="4.5"/></g><g class="belly"><ellipse cx="60" cy="94" rx="18" ry="34" fill="#DDB987"/><ellipse cx="60" cy="96" rx="9" ry="24" fill="#EED7AE"/><circle cx="53" cy="82" r="2.6" fill="#B88F5C"/><circle cx="67" cy="90" r="3" fill="#B88F5C"/><circle cx="55" cy="106" r="2.6" fill="#B88F5C"/><circle cx="66" cy="116" r="2.2" fill="#B88F5C"/></g><path d="M60 8C78 8 84 30 80 46C77 58 70 64 60 64C50 64 43 58 40 46C36 30 42 8 60 8z" fill="#DDB987"/><g class="eyeL"><circle cx="44" cy="32" r="8.5" fill="#fff" stroke="#B88F5C" stroke-width="2"/><circle cx="45" cy="32" r="5" fill="#2E2A4A"/><circle cx="46.5" cy="30" r="1.8" fill="#fff"/></g><g class="eyeR"><circle cx="76" cy="32" r="8.5" fill="#fff" stroke="#B88F5C" stroke-width="2"/><circle cx="75" cy="32" r="5" fill="#2E2A4A"/><circle cx="76.5" cy="30" r="1.8" fill="#fff"/></g><circle cx="48" cy="48" r="4.5" fill="#FF9DBB" opacity=".6"/><circle cx="72" cy="48" r="4.5" fill="#FF9DBB" opacity=".6"/><circle class="cheek" cx="45" cy="47" r="8" fill="#EED7AE"/><circle class="cheek" cx="75" cy="47" r="8" fill="#EED7AE"/><path d="M53 52Q60 57 67 52" stroke="#8A6A40" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="56" cy="14" r="1.4" fill="#8A6A40"/><circle cx="64" cy="14" r="1.4" fill="#8A6A40"/></svg>`;
 const LAMP_SVG=`<svg class="lamp" viewBox="0 0 64 110"><line x1="32" y1="0" x2="32" y2="40" stroke="#6B5B4B" stroke-width="3"/><circle class="glow" cx="32" cy="78" r="30" fill="#FFE58A" opacity=".45"/><path d="M14 58Q32 34 50 58z" fill="#FF9F43"/><rect x="26" y="38" width="12" height="8" rx="2" fill="#6B5B4B"/><circle cx="32" cy="66" r="11" fill="#FFF6C2" stroke="#FFD93D" stroke-width="2"/></svg>`;
-function slurp(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';
+function slurp(){try{const a=getAC();const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';
   o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1400,t+.18);o.frequency.exponentialRampToValueAtTime(250,t+.45);
-  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.48);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.5);}catch(e){}}
-function buzz(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain();
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.48);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.5);}catch(e){}}
+function buzz(){try{const a=getAC();const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();
   o.type='sawtooth';o.frequency.value=520+Math.random()*120;l.frequency.value=28;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);
-  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.02,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(AC.destination);o.start(t);l.start(t);o.stop(t+.52);l.stop(t+.52);}catch(e){}}
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.02,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(a.destination);o.start(t);l.start(t);o.stop(t+.52);l.stop(t+.52);}catch(e){}}
 function moveMos(it,dt){
   const W=AR.W,H=AR.H,maxY=H-200;
   it.turn-=dt;if(it.turn<=0){it.turn=.7+Math.random()*.9;const a=Math.random()*6.28,s=(45+Math.random()*65)*(1+(AR.hits||0)/(AR.q.need||6)*.35);it.tvx=Math.cos(a)*s;it.tvy=Math.sin(a)*s*.65;}
@@ -1273,9 +1297,9 @@ document.addEventListener('contextmenu',e=>{if(document.body.classList.contains(
 /* Musik latar */
 let MUS=null, musOn=false;try{musOn=localStorage.getItem('mus')==='1'}catch(e){}
 const MEL=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,698,587];
-function musStart(){if(MUS)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
-  const mg=AC.createGain();mg.gain.value=.045;mg.connect(AC.destination);MUS={g:mg,i:0};
-  MUS.t=setInterval(()=>{const f=MEL[MUS.i++%MEL.length]/2;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime;
+function musStart(){if(MUS)return;try{const a=getAC();
+  const mg=a.createGain();mg.gain.value=.045;mg.connect(a.destination);MUS={g:mg,i:0};
+  MUS.t=setInterval(()=>{const f=MEL[MUS.i++%MEL.length]/2;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime;
     o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(mg);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(1,s+.02);
     g.gain.exponentialRampToValueAtTime(.001,s+.34);o.start(s);o.stop(s+.38);
     const busy=speakingN>0||document.getElementById('party').classList.contains('on');
@@ -1292,3 +1316,15 @@ document.getElementById('voiceBtn').onclick=()=>{pickVoice();
   say('Halo Ale! Ayo belajar membaca!');};
 pickVoice();
 if(musOn)document.addEventListener('pointerdown',()=>{if(musOn)musStart();},{once:true});
+
+/* Panduan singkat Tambahkan ke Layar Utama khusus iPhone Safari (hilang otomatis saat sudah dipasang) */
+(function initIOSHint(){
+  const el=document.getElementById('iosHint');
+  if(!el||!IS_IOS)return;
+  const standalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  let dismissed=false;try{dismissed=localStorage.getItem('iosHintDismissed')==='1';}catch(e){}
+  if(standalone||dismissed)return;
+  el.hidden=false;
+  const close=document.getElementById('iosHintClose');
+  if(close)close.onclick=()=>{el.hidden=true;try{localStorage.setItem('iosHintDismissed','1');}catch(e){}};
+})();

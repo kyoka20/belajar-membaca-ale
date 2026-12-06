@@ -10,14 +10,14 @@ body{overflow-x:clip;overscroll-behavior-y:contain;-webkit-overflow-scrolling:to
 button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 main,.gmenu,.gCatRow,.advHero,.advTopBar{touch-action:pan-y}
 body{
-  font-family:'Fredoka',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
-  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  font-family:'Fredoka',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background-image:
     radial-gradient(circle at 10% 10%,#FFE9C7 0 60px,transparent 61px),
     radial-gradient(circle at 92% 20%,#E3F0FF 0 80px,transparent 81px),
     radial-gradient(circle at 85% 95%,#FFE1EE 0 90px,transparent 91px);
-  background-attachment:fixed;
 }
+.big,.tile,.btn,.advStage{-webkit-touch-callout:none}
 
 /* Compact 1-row mobile-first header */
 header{
@@ -56,7 +56,7 @@ header{
 nav{
   display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
   max-width:900px;margin:0 auto;padding:8px 14px 10px;
-  position:sticky;top:0;z-index:10;background:rgba(255,248,236,.94);backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:10;background:rgba(255,248,236,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 nav button{
   font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:20px;
@@ -688,7 +688,19 @@ body.kid .kidOff{display:block}
 @keyframes wig{50%{transform:rotate(3deg)}}
 .party .newm{background:#fff;border:4px solid #FFB347;border-radius:20px;padding:4px 16px;font-size:clamp(19px,5vw,26px);font-weight:700;color:var(--orange);margin-top:8px;animation:jelly .8s .5s both}
 
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:90;display:none;max-width:90vw;text-align:center}
+.iosHint{
+  position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(92vw,440px);background:#fff;color:var(--ink);border:2px solid var(--pink);
+  border-radius:18px;padding:10px 12px 10px 14px;box-shadow:0 8px 22px rgba(46,42,74,.18);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:85;
+  font-size:13.5px;line-height:1.35;
+}
+.iosHint[hidden]{display:none}
+.iosHint button{
+  flex:0 0 auto;border:0;background:#F3EFFA;color:var(--ink);width:28px;height:28px;
+  border-radius:50%;font-size:14px;font-weight:700;cursor:pointer;
+}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:90;display:none;max-width:90vw;text-align:center}
 
 @media (min-width:720px){
   header,nav,main{max-width:980px}

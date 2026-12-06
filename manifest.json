@@ -1,10 +1,12 @@
 {
+  "id": "./",
+  "scope": "./",
   "name": "Belajar Membaca Ale",
   "short_name": "Ale Membaca",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFF8EC",
-  "theme_color": "#FF7EB6",
+  "theme_color": "#FFF8EC",
   "orientation": "any",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

@@ -1,8 +1,16 @@
-const CACHE_NAME = 'ale-membaca-v1';
+const CACHE_NAME = 'ale-membaca-v2';
 const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './adventure3d.js',
   './three.min.js',
+  './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  './images/ale.jpg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -52,7 +60,11 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        .catch(() => caches.match(e.request))
+        .catch(() =>
+          caches.match(e.request).then((cached) =>
+            cached || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined)
+          )
+        )
     );
   }
 });

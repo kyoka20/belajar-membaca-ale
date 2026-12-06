@@ -1007,6 +1007,7 @@
       let dragging = false;
       stageEl.addEventListener('pointerdown', e=>{
         if (e.target.closest('.advPortalPop,.advCardPop,.advMiniBtns')) return;
+        e.preventDefault();
         dragging = true; setTargetFromPointer(e);
       });
       stageEl.addEventListener('pointermove', e=>{ if (dragging) setTargetFromPointer(e); });
@@ -1014,6 +1015,7 @@
       window.addEventListener('keydown', e=>{ keys[e.code] = true; });
       window.addEventListener('keyup', e=>{ keys[e.code] = false; });
       window.addEventListener('resize', handleResize);
+      window.addEventListener('orientationchange', ()=>{ setTimeout(handleResize, 120); });
     },
     start(){
       if (!stageEl) return;
