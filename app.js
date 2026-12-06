@@ -1,33 +1,33 @@
 const COLORS=['#FF6B6B','#FF9F43','#4CC38A','#4D96FF','#9B72F2','#FF7EB6','#F7B32B','#2EC4B6'];
 
-/* Setiap huruf A-Z punya 3-4 kosakata ramah anak 3 tahun! */
+/* Setiap huruf A-Z punya 4-6 kosakata ramah anak 3 tahun! (H default = Hujan, Harimau sampingan) */
 const LETTER_BANK=[
- ['A',[['Ale','@ale'],['Ayam','🐔'],['Apel','🍎'],['Anggur','🍇']]],
- ['B',[['Bola','⚽'],['Baju','👕'],['Bebek','🦆'],['Bintang','⭐']]],
- ['C',[['Cicak','🦎'],['Ceri','🍒'],['Cumi','🦑'],['Cokelat','🍫']]],
- ['D',[['Domba','🐑'],['Dino','🦕'],['Donat','🍩'],['Dadu','🎲']]],
- ['E',[['Ember','🪣'],['Es krim','🍦'],['Elang','🦅']]],
- ['F',[['Foto','📷'],['Flamingo','🦩'],['Feri','⛴️']]],
- ['G',[['Gajah','🐘'],['Gigi','🦷'],['Gitar','🎸'],['Gula','#gula']]],
- ['H',[['Harimau','🐯'],['Hujan','🌧️'],['Hati','❤️'],['Helikopter','🚁']]],
- ['I',[['Ikan','🐟'],['Itik','🐥'],['Ibu','👩']]],
- ['J',[['Jeruk','🍊'],['Jerapah','🦒'],['Jagung','🌽'],['Jam','⏰']]],
- ['K',[['Kucing','🐱'],['Kupu-kupu','🦋'],['Kelinci','🐰'],['Kue','🎂']]],
- ['L',[['Lebah','🐝'],['Lampu','💡'],['Lumba-lumba','🐬'],['Labu','🎃']]],
- ['M',[['Mobil','🚗'],['Monyet','🐒'],['Mangga','🥭'],['Madu','🍯']]],
- ['N',[['Nanas','🍍'],['Naga','🐉'],['Nasi','🍚']]],
- ['O',[['Ombak','🌊'],['Obor','🔥'],['Onta','🐪']]],
- ['P',[['Pisang','🍌'],['Panda','🐼'],['Pesawat','✈️'],['Payung','☂️']]],
- ['Q',[['Quokka','🐹'],['Qori','📖']]],
- ['R',[['Rumah','🏠'],['Roket','🚀'],['Roti','🍞'],['Rusa','🦌']]],
- ['S',[['Sapi','🐄'],['Singa','🦁'],['Semangka','🍉'],['Susu','🥛']]],
- ['T',[['Topi','👒'],['Tupai','🐿️'],['Truk','🚚'],['Tomat','🍅']]],
- ['U',[['Ular','🐍'],['Udang','🦐'],['Ulat','🐛']]],
- ['V',[['Vas','🏺'],['Violin','🎻'],['Van','🚐']]],
- ['W',[['Wortel','🥕'],['Wajan','🍳'],['Wayang','🎭']]],
- ['X',[['Xilofon','🎶'],['X-ray','🦴']]],
- ['Y',[['Yoyo','🪀'],['Yoghurt','🥛']]],
- ['Z',[['Zebra','🦓'],['Zaitun','🫒']]]
+ ['A',[['Ale','@ale'],['Ayam','🐔'],['Apel','🍎'],['Anggur','🍇'],['Awan','☁️'],['Api','🔥']]],
+ ['B',[['Bola','⚽'],['Baju','👕'],['Bebek','🦆'],['Bintang','⭐'],['Burung','🐦'],['Bunga','🌸']]],
+ ['C',[['Cicak','🦎'],['Ceri','🍒'],['Cumi','🦑'],['Cokelat','🍫'],['Cangkir','☕'],['Cacing','🪱']]],
+ ['D',[['Domba','🐑'],['Dino','🦕'],['Donat','🍩'],['Dadu','🎲'],['Daun','🍃'],['Drum','🥁']]],
+ ['E',[['Ember','🪣'],['Es krim','🍦'],['Elang','🦅'],['Ekor','🦊'],['Emas','🪙']]],
+ ['F',[['Foto','📷'],['Flamingo','🦩'],['Feri','⛴️'],['Film','🎬'],['Fluit','🪈']]],
+ ['G',[['Gajah','🐘'],['Gigi','🦷'],['Gitar','🎸'],['Gula','#gula'],['Gelas','🥛'],['Gunung','⛰️']]],
+ ['H',[['Hujan','🌧️'],['Harimau','🐯'],['Hati','❤️'],['Helikopter','🚁'],['Hiu','🦈'],['Hadiah','🎁']]],
+ ['I',[['Ikan','🐟'],['Itik','🐥'],['Ibu','👩'],['Iguana','🦎'],['Intan','💎']]],
+ ['J',[['Jeruk','🍊'],['Jerapah','🦒'],['Jagung','🌽'],['Jam','⏰'],['Jari','☝️'],['Jaket','🧥']]],
+ ['K',[['Kucing','🐱'],['Kupu-kupu','🦋'],['Kelinci','🐰'],['Kue','🎂'],['Kuda','🐴'],['Kado','🎁']]],
+ ['L',[['Lebah','🐝'],['Lampu','💡'],['Lumba-lumba','🐬'],['Labu','🎃'],['Laba-laba','🕷️'],['Lolipop','🍭']]],
+ ['M',[['Mobil','🚗'],['Monyet','🐒'],['Mangga','🥭'],['Madu','🍯'],['Matahari','☀️'],['Melon','🍈']]],
+ ['N',[['Nanas','🍍'],['Naga','🐉'],['Nasi','🍚'],['Nyamuk','🦟'],['Nada','🎵']]],
+ ['O',[['Ombak','🌊'],['Obor','🔥'],['Onta','🐪'],['Obat','💊'],['Onde','🍡']]],
+ ['P',[['Pisang','🍌'],['Panda','🐼'],['Pesawat','✈️'],['Payung','☂️'],['Pelangi','🌈'],['Paus','🐋']]],
+ ['Q',[['Quokka','🐹'],['Qori','📖'],['Quran','📗']]],
+ ['R',[['Rumah','🏠'],['Roket','🚀'],['Roti','🍞'],['Rusa','🦌'],['Robot','🤖'],['Roda','🛞']]],
+ ['S',[['Sapi','🐄'],['Singa','🦁'],['Semangka','🍉'],['Susu','🥛'],['Siput','🐌'],['Sepeda','🚲']]],
+ ['T',[['Topi','👒'],['Tupai','🐿️'],['Truk','🚚'],['Tomat','🍅'],['Tikus','🐭'],['Telur','🥚']]],
+ ['U',[['Ular','🐍'],['Udang','🦐'],['Ulat','🐛'],['Ubur-ubur','🪼'],['Uang','💰']]],
+ ['V',[['Vas','🏺'],['Violin','🎻'],['Van','🚐'],['Vampir','🧛'],['Voli','🏐']]],
+ ['W',[['Wortel','🥕'],['Wajan','🍳'],['Wayang','🎭'],['Wafel','🧇'],['Warna','🎨']]],
+ ['X',[['Xilofon','🎶'],['X-ray','🦴'],['Xenia','🚗']]],
+ ['Y',[['Yoyo','🪀'],['Yoghurt','🥛'],['Yak','🐃'],['Yuyu','🦀']]],
+ ['Z',[['Zebra','🦓'],['Zaitun','🫒'],['Zodiak','✨'],['Zigzag','⚡']]]
 ];
 const LETTERS=LETTER_BANK.map(([L,ws])=>[L,ws[0][0],ws[0][1]]);
 const VOWELS=['A','I','U','E','O'];
@@ -42,7 +42,7 @@ const ART={
 const art=k=>ART[k]?ART[k].replace('<svg ','<svg style="width:1.2em;height:1.2em;vertical-align:-.15em;overflow:visible" '):'';
 const pic=(e,px=110)=>e==='@ale'?`<img class="face" src="${aleImg()}" alt="Ale" style="width:${px}px;height:${px}px">`:(e&&e[0]==='#'?art(e.slice(1)):e);
 
-const CONS=['b','m','p','d','s','k','l','n','t','r'];
+const CONS=['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','y'];
 /* Kosakata 2 suku kata yang diperbanyak (110+ kata ramah balita!) */
 const WORDS=[
  ['Ale','@ale',['A','le']],
@@ -264,31 +264,112 @@ function renderGrid(){
     g.appendChild(b);
   });
 }
-function showBig(speak){
+let spellSeq=0;
+function triggerIconFx(word){
+  const e=document.getElementById('bigE');
+  const fx=document.getElementById('emoFx');
+  if(!e||!fx)return;
+  const low=(word||'').toLowerCase();
+  const t=ANIM_OF[low]||'bnc';
+  const cls=t==='rain'?'fx-rain':['fly','fly2'].includes(t)?'fx-fly':['roll','spin','yoyo'].includes(t)?'fx-roll':['roar','thud'].includes(t)?'fx-roar':['swim'].includes(t)?'fx-swim':['love','shine','magic','music','hot'].includes(t)?'fx-beat':'fx-pop';
+  e.className='emo';void e.offsetWidth;e.classList.add(cls);
+  clearTimeout(e._fxT);e._fxT=setTimeout(()=>e.className='emo',820);
+  sfx(t);
+  fx.innerHTML='';
+  const syms=t==='rain'?['💧','💦','💧','💦','💧','💦']:t==='love'?['💖','💕','✨','💗','💖']:t==='music'?['🎵','🎶','✨','🎵','🎶']:t==='swim'?['🫧','💦','🫧','✨','💦']:t==='roar'?['💥','⚡','✨','💥']:['fly','fly2','drive'].includes(t)?['💨','✨','⭐','💫']:['✨','⭐','🌟','💫','🎉'];
+  syms.forEach((s,i)=>{
+    const p=document.createElement('span');
+    p.className='emoP'+(t==='rain'?' rain':'');
+    p.textContent=s;
+    if(t==='rain'){
+      p.style.setProperty('--x',((i-2.5)*28+(Math.random()*10-5))+'px');
+      p.style.animationDelay=(i*.09)+'s';
+    }else{
+      const ang=(i/syms.length)*Math.PI*2+Math.random()*.4;
+      const dist=68+Math.random()*36;
+      p.style.setProperty('--x',(Math.cos(ang)*dist)+'px');
+      p.style.setProperty('--y',(Math.sin(ang)*dist)+'px');
+      p.style.setProperty('--r',(Math.random()*90-45)+'deg');
+      p.style.animationDelay=(i*.04)+'s';
+    }
+    fx.appendChild(p);
+  });
+}
+function showBig(speak, withFx=false){
+  spellSeq++;
   const [L,ws]=LETTER_BANK[cur];
-  const [word,emo]=ws[wordIdx%ws.length];
+  const idx=wordIdx%ws.length;
+  const [word,emo]=ws[idx];
   const c=color(cur);
   const elL=document.getElementById('bigL');
   elL.innerHTML=`${L}<span class="lo">${L.toLowerCase()}</span>`;
   elL.style.color=c;
   const e=document.getElementById('bigE');
-  e.innerHTML=pic(emo,124);e.style.animation='none';e.offsetHeight;e.style.animation='';
+  e.innerHTML=pic(emo,124);
   document.getElementById('bigW').innerHTML=`<b style="color:${c}">${word[0]}</b>${word.slice(1)}`;
-  const dots=document.getElementById('wordDots');
-  dots.innerHTML=ws.map((_,k)=>`<i class="${k===(wordIdx%ws.length)?'on':''}"></i>`).join('');
+  const chips=document.getElementById('wordDots');
+  chips.innerHTML='';
+  ws.forEach(([w,em],k)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className=k===idx?'on':'';
+    btn.title=w;
+    btn.setAttribute('aria-label',w);
+    btn.innerHTML=em==='@ale'?pic(em,34):(em[0]==='#'?art(em.slice(1)):em);
+    btn.onclick=(ev)=>{
+      ev.stopPropagation();
+      wordIdx=k;
+      tone(820+k*90,0,.07,'triangle',.1);
+      showBig(true,true);
+    };
+    chips.appendChild(btn);
+  });
+  if(withFx)triggerIconFx(word);
+  else{e.className='emo';void e.offsetWidth;}
   if(speak)say(`${NAMA[L]}! ${NAMA[L]}, untuk ${word}!`);
 }
+async function spellCurrentWord(){
+  const seq=++spellSeq;
+  stopSpeak();
+  const [L,ws]=LETTER_BANK[cur];
+  const [word]=ws[wordIdx%ws.length];
+  const c=color(cur);
+  const wEl=document.getElementById('bigW');
+  const chars=[...word];
+  wEl.innerHTML=chars.map((ch,i)=>`<span class="sp" data-i="${i}" style="${i===0?'color:'+c:''}">${ch}</span>`).join('');
+  for(let i=0;i<chars.length;i++){
+    if(seq!==spellSeq)return;
+    const ch=chars[i].toUpperCase();
+    if(!NAMA[ch])continue;
+    const sp=wEl.querySelector(`[data-i="${i}"]`);
+    if(sp)sp.classList.add('lit');
+    tone(520+i*65,0,.08,'triangle',.1);
+    await say(NAMA[ch],{rate:.76,queue:true});
+    if(sp)sp.classList.remove('lit');
+  }
+  if(seq!==spellSeq)return;
+  triggerIconFx(word);
+  await say(word,{rate:.84,queue:true});
+}
+document.getElementById('bigE').onclick=(ev)=>{
+  ev.stopPropagation();
+  const [L,ws]=LETTER_BANK[cur];
+  const [word]=ws[wordIdx%ws.length];
+  triggerIconFx(word);
+  say(`${NAMA[L]}! ${word}!`);
+};
 document.getElementById('bigCard').onclick=(ev)=>{
-  if(ev.target.closest('button'))return;
+  if(ev.target.closest('button,#bigE'))return;
   const ws=LETTER_BANK[cur][1];
   wordIdx=(wordIdx+1)%ws.length;
-  tone(820+wordIdx*120,0,.09,'triangle',.12);
-  showBig(true);
+  tone(820+wordIdx*90,0,.08,'triangle',.11);
+  showBig(true,true);
 };
-document.getElementById('sayL').onclick=()=>showBig(true);
-document.getElementById('prevL').onclick=()=>{cur=(cur-1+LETTER_BANK.length)%LETTER_BANK.length;wordIdx=0;showBig(true);renderGrid();};
-document.getElementById('nextL').onclick=()=>{cur=(cur+1)%LETTER_BANK.length;wordIdx=0;showBig(true);renderGrid();};
-renderGrid();showBig(false);
+document.getElementById('sayL').onclick=()=>showBig(true,true);
+document.getElementById('spellL').onclick=spellCurrentWord;
+document.getElementById('prevL').onclick=()=>{cur=(cur-1+LETTER_BANK.length)%LETTER_BANK.length;wordIdx=0;showBig(true,true);renderGrid();};
+document.getElementById('nextL').onclick=()=>{cur=(cur+1)%LETTER_BANK.length;wordIdx=0;showBig(true,true);renderGrid();};
+renderGrid();showBig(false,false);
 
 /* ---------- Suku kata (terhubung ke contoh kata bergambar!) ---------- */
 let cons='b', activeSyl='ba', sylExIdx=0;
@@ -424,25 +505,26 @@ const popS=()=>tone(900,0,.08,'square',.08);
 /* Animasi objek yang diperkaya untuk kosakata baru */
 const ANIM_OF={};
 Object.entries({
+  rain:'hujan awan',
   fly2:'roket maju',
-  run:'kuda sapi rusa kera domba gajah harimau kucing zebra ayam quokka babi kelinci monyet panda singa tupai jerapah onta lari',
-  drive:'mobil truk van feri',
-  swim:'ikan cumi ombak kano paus lumba-lumba udang tuna nila bebek itik',
-  fly:'lebah kupu kupu-kupu naga elang beo dara pesawat helikopter rama',
-  slither:'ular cicak kura ulat laba',
-  roll:'bola labu dadu roda tomat semangka',
-  yoyo:'yoyo',open:'peta buku qori',
-  eat:'roti nasi keju madu kiwi sate jeruk nanas pisang wortel sawi soto kari ceri tahu gula bolu apel anggur cokelat donat mangga kue jagung zaitun momo paha sagu',
-  drink:'susu kopi soda teko yoghurt',
-  wear:'topi pita dasi baju ratu raja payung mode poni',
-  gift:'kado',hammer:'palu paku',sweep:'sapu',stomp:'kaki',blink:'mata',
-  shine:'gigi kuku kaca bintang lampu baru rapi rasi',
+  run:'kuda sapi rusa kera domba gajah harimau kucing zebra ayam quokka babi kelinci monyet panda singa tupai jerapah onta lari tikus yak flamingo',
+  drive:'mobil truk van feri sepeda xenia',
+  swim:'ikan cumi ombak kano paus lumba-lumba udang tuna nila bebek itik hiu ubur-ubur yuyu',
+  fly:'lebah kupu kupu-kupu naga elang beo dara pesawat helikopter rama burung nyamuk',
+  slither:'ular cicak kura ulat laba laba-laba cacing siput iguana',
+  roll:'bola labu dadu roda tomat semangka voli',
+  yoyo:'yoyo',open:'peta buku qori quran',
+  eat:'roti nasi keju madu kiwi sate jeruk nanas pisang wortel sawi soto kari ceri tahu gula bolu apel anggur cokelat donat mangga kue jagung zaitun momo paha sagu melon lolipop wafel onde telur es krim',
+  drink:'susu kopi soda teko yoghurt cangkir gelas obat',
+  wear:'topi pita dasi baju ratu raja payung mode poni jaket',
+  gift:'kado hadiah',hammer:'palu paku',sweep:'sapu',stomp:'kaki',blink:'mata',
+  shine:'gigi kuku kaca bintang lampu baru rapi rasi matahari pelangi intan emas uang zodiak zigzag',
   wave:'lima jari sapa mari',
-  love:'mama papa mami papi ibu bayi muka pipi ale hati suka',
-  sleep:'bobo mati',spin:'bumi',rise:'pagi dini sore',grow:'kota toko rumah duri padi desa puri biji',
-  flash:'foto',write:'pena guru',thud:'batu meja sofa vas ember kayu bata',
-  float:'bulu busa',music:'xilofon lagu gitar violin nada tuba',
-  roar:'dino',hot:'cabe lava obor',magic:'peri',cook:'koki wajan',swing:'tali'
+  love:'mama papa mami papi ibu bayi muka pipi ale hati suka bunga',
+  sleep:'bobo mati',spin:'bumi',rise:'pagi dini sore',grow:'kota toko rumah duri padi desa puri biji gunung daun',
+  flash:'foto film',write:'pena guru warna',thud:'batu meja sofa vas ember kayu bata robot',
+  float:'bulu busa',music:'xilofon lagu gitar violin nada tuba drum fluit',
+  roar:'dino harimau singa vampir',hot:'cabe lava obor api',magic:'peri',cook:'koki wajan',swing:'tali'
 }).forEach(([k,v])=>v.split(' ').forEach(w=>ANIM_OF[w]=k));
 const OVERRIDE={kuda:'🐎',ratu:'👑',raja:'👑',cicak:'🦎',ayam:'🐓',kucing:'🐈',sapi:'🐄',domba:'🐑'};
 
@@ -458,6 +540,7 @@ function objAnim(obj){
   const e=isAle?`<img class="face" src="${aleImg()}" style="width:120px;height:120px">`:pic(OVERRIDE[w]||obj.e);
   let html='',fx='Hore!',speak='',wear=null,extra=null;
   switch(type){
+    case 'rain':html=`<div class="ob bnc">${e}</div>`+[0,1,2,3,4,5].map(i=>`<span class="ex up" style="left:${14+i*14}%;top:18%;--r:0deg;animation-delay:${i*.14}s">💧</span>`).join('');fx='Tik tik tik! 💧';speak=`Tik tik tik, bunyi ${W}!`;break;
     case 'run':html=`<div class="ob mvL"><span class="gal">${e}</span><span class="dust">💨</span></div>`;fx='Wuusss! 💨';speak=`${W} berlari!`;break;
     case 'drive':html=`<div class="ob mvL" style="animation-duration:1.1s"><span class="gal" style="animation-duration:.12s">${e}</span><span class="dust">💨</span></div>`;fx='Brum brum! 💨';speak=`${W} melaju!`;break;
     case 'swim':html=`<div class="ob mvL" style="animation-duration:2.2s;animation-iteration-count:1"><span class="wav">${e}</span><span class="dust">💦</span></div>`;fx='Blub blub! 💦';speak=`${W} berenang!`;break;
@@ -499,6 +582,7 @@ function objAnim(obj){
 function sfx(type){
   const T=(f,t,d,ty,v)=>tone(f,t,d,ty,v);
   switch(type){
+    case 'rain':for(let i=0;i<6;i++)T(880-i*55+(i%2)*140,i*.09,.07,'sine',.09);break;
     case 'run':for(let i=0;i<8;i++)T(i%2?180:240,i*.16,.06,'square',.06);break;
     case 'drive':for(let i=0;i<8;i++)T(90+i*8,i*.06,.08,'sawtooth',.05);break;
     case 'roll':case 'yoyo':for(let i=0;i<7;i++)T(400+i*90,i*.08,.08,'sine',.08);break;

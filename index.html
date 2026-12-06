@@ -44,14 +44,18 @@
   <section id="huruf" class="on">
     <div class="big tapCard" id="bigCard">
       <div class="L" id="bigL">A<span class="lo">a</span></div>
-      <div class="emo" id="bigE"><img class="face" src="images/ale.jpg" alt="Ale" style="width:124px;height:124px"></div>
+      <div class="emoStage" id="emoStage">
+        <div class="emo" id="bigE"><img class="face" src="images/ale.jpg" alt="Ale" style="width:124px;height:124px"></div>
+        <div class="emoFx" id="emoFx"></div>
+      </div>
       <div class="word" id="bigW"><b>A</b>le</div>
-      <div class="wordDots" id="wordDots"></div>
-      <div class="tapTip">Ketuk gambar untuk ganti kata &amp; dengar suara 👆</div>
+      <div class="wordChips" id="wordDots"></div>
+      <div class="tapTip">Ketuk gambar untuk animasi, atau pilih ikon di bawah 👆</div>
       <div class="navbtns">
-        <button class="btn alt" id="prevL">◀</button>
+        <button class="btn alt" id="prevL" aria-label="Huruf sebelumnya">◀</button>
         <button class="btn speak" id="sayL">🔊 Dengar</button>
-        <button class="btn alt" id="nextL">▶</button>
+        <button class="btn warn speak" id="spellL">📖 Eja</button>
+        <button class="btn alt" id="nextL" aria-label="Huruf berikutnya">▶</button>
       </div>
     </div>
     <div class="grid" id="grid"></div>
