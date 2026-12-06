@@ -10,7 +10,7 @@
     { id:'balon',  x: 20,   z: 13,  emo:'🎈', title:'Taman Balon',  sub:'Pecahkan balon!',        col:0x9B72F2, hex:'#9B72F2' },
     { id:'nyamuk', x: 0,    z: 22,  emo:'🦎', title:'Rumah Cicak',  sub:'Bantu cicak makan!',     col:0x4CC38A, hex:'#4CC38A' },
     { id:'kado',   x:-20,   z: 13,  emo:'🎁', title:'Bukit Kado',   sub:'Buka kado misteri!',     col:0xFF7EB6, hex:'#FF7EB6' },
-    { id:'jejak',  x:-21,   z:-11,  emo:'✍️', title:'Studio Tulis', sub:'Tulis huruf pakai jari!',col:0xFF9F43, hex:'#FF9F43' }
+    { id:'jejak',  x:-21,   z:-11,  emo:'✍️', title:'Studio Tulis', sub:'Tulis MAMA, PAPA & kata!',col:0xFF9F43, hex:'#FF9F43' }
   ];
 
   const TRAMPOLINES = [

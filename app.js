@@ -923,9 +923,7 @@ function makeQ(){
       speak:'Buka dua kartu. Cari huruf dan gambarnya!',opts:[],cls:'memo',ans:letters.join(' ')};
   }
   if(mode==='jejak'){
-    const L=pickL(unlockedL().filter(x=>itemsOf(x).length));const it=rnd(itemsOf(L));
-    return {trace:true,L,ask:'Ayo tulis huruf…',target:`<span style="color:${color(LETTERS.findIndex(l=>l[0]===L))}">${L}</span>`,
-      speak:`Ayo tulis huruf ${NAMA[L]}! Ikuti garisnya pakai jari.`,opts:[],cls:'trace',ans:L,win:`Huruf ${NAMA[L]}, untuk ${it.w}.`,obj:{e:it.e,w:it.w}};
+    return makeTraceQ();
   }
   if(mode==='suku'){
     const s=draw('syl',stars<15?ALLSYL.filter(x=>EASYC.includes(x[0])):ALLSYL),c=s[0],v=s[1];
@@ -1018,30 +1016,140 @@ async function pick(b,x){
 document.getElementById('repeatQ').onclick=askQ;
 document.getElementById('target').onclick=()=>{const t=document.getElementById('target');t.style.animation='none';t.offsetHeight;t.style.animation='jelly .6s';askQ();};
 
-/* ===== Tulis Huruf (ramah motorik anak 3 tahun: NEED .42, out .45, tanpa hapus paksa) ===== */
+/* ===== Studio Menulis Lengkap (Keluarga: ALE, MAMA, PAPA + Kata Seru + Huruf A-Z + Angka 1-10!) ===== */
+let traceCat='keluarga';
+try{traceCat=localStorage.getItem('traceCat')||'keluarga';}catch(e){}
+const TRACE_WORDS={
+  keluarga:[
+    ['ALE','@ale'],['MAMA','👩'],['PAPA','👨'],['IBU','👩'],
+    ['AYAH','👨'],['NENEK','👵'],['KAKEK','👴'],['ADEK','👶']
+  ],
+  kata:[
+    ['HUJAN','🌧️'],['PELANGI','🌈'],['BOLA','⚽'],['SUSU','🥛'],
+    ['BUKU','📕'],['KADO','🎁'],['IKAN','🐟'],['CICAK','🦎'],
+    ['SAPI','🐄'],['KUDA','🐴'],['KUCING','🐱'],['ROTI','🍞'],
+    ['TOPI','👒'],['MOBIL','🚗'],['RUMAH','🏠'],['APEL','🍎'],
+    ['MATA','👁️'],['KAKI','🦶']
+  ],
+  angka:[
+    ['1','☝️','satu'],['2','✌️','dua'],['3','🤟','tiga'],['4','🍀','empat'],['5','🖐️','lima'],
+    ['6','🎲','enam'],['7','🌈','tujuh'],['8','🐙','delapan'],['9','🎈','sembilan'],['10','🙌','sepuluh']
+  ]
+};
+const NUM_NAME={'0':'nol','1':'satu','2':'dua','3':'tiga','4':'empat','5':'lima','6':'enam','7':'tujuh','8':'delapan','9':'sembilan','10':'sepuluh'};
+const charSpeak=ch=>NAMA[ch]||NUM_NAME[ch]||ch;
+
+function makeTraceQ(){
+  if(traceCat==='huruf'){
+    const L=pickL(unlockedL().filter(x=>itemsOf(x).length));const it=rnd(itemsOf(L));
+    return {
+      trace:true,traceCat,L,chars:[L],word:L,emo:it.e,
+      ask:'Ayo tulis huruf…',
+      target:`<span style="color:${color(LETTERS.findIndex(l=>l[0]===L))}">${L}</span>`,
+      speak:`Ayo tulis huruf ${NAMA[L]}! Ikuti garisnya pakai jari.`,
+      opts:[],cls:'trace',ans:L,win:`Huruf ${NAMA[L]}, untuk ${it.w}.`,obj:{e:it.e,w:it.w}
+    };
+  }
+  if(traceCat==='angka'){
+    const it=draw('tr_num',TRACE_WORDS.angka);
+    const chars=[...it[0]];
+    return {
+      trace:true,traceCat,L:it[0],chars,word:it[0],emo:it[1],
+      ask:'Ayo tulis angka…',
+      target:`<span style="color:var(--blue)">${it[0]}</span> <span style="font-size:.65em">${it[1]}</span>`,
+      speak:`Ayo tulis angka ${it[2]}! Ikuti garisnya pakai jari.`,
+      opts:[],cls:'trace',ans:it[0],win:`Angka ${it[2]}! Pintar sekali!`,obj:{e:it[1],w:it[2]}
+    };
+  }
+  const list=TRACE_WORDS[traceCat]||TRACE_WORDS.keluarga;
+  const it=draw('tr_'+traceCat,list);
+  const word=it[0], emo=it[1], chars=[...word];
+  const niceWord=word[0]+word.slice(1).toLowerCase();
+  return {
+    trace:true,traceCat,L:chars[0],chars,word,emo,
+    ask:traceCat==='keluarga'?'Ayo tulis nama…':'Ayo tulis kata…',
+    target:`${pic(emo,88)}`,
+    speak:`Ayo tulis kata ${niceWord}! Mulai dari huruf ${charSpeak(chars[0])}!`,
+    opts:[],cls:'trace',ans:word,win:`Hore! Ale bisa menulis ${niceWord}!`,obj:{e:emo,w:niceWord}
+  };
+}
+
 function buildTrace(o){
-  const q=Q;const W=Math.min(Math.max(260,(o.clientWidth||330)-4),400),H=Math.round(W*.92);
-  o.innerHTML=`<div class="tbox"><div class="tmeter"><i id="tmI"></i><b>⭐</b></div><canvas id="tc" width="${W}" height="${H}"></canvas>
-    <div class="tbtns"><button class="btn alt" id="tClr">🧽 Hapus</button><button class="btn" id="tDemo">👀 Contoh</button></div></div>`;
+  const q=Q;
+  const W=Math.min(Math.max(260,(o.clientWidth||330)-4),400),H=Math.round(W*.88);
+  const catBtns=[
+    ['keluarga','👨‍👩‍👧 Keluarga'],
+    ['kata','🌈 Kata'],
+    ['huruf','🔤 Huruf'],
+    ['angka','🔢 Angka']
+  ].map(([k,lab])=>`<button type="button" class="pill${traceCat===k?' on':''}" data-tcat="${k}">${lab}</button>`).join('');
+  const showWordRow=q.chars.length>1;
+  o.innerHTML=`
+    <div class="tbox">
+      <div class="tCats">${catBtns}</div>
+      ${showWordRow?`<div class="tWordRow" id="tWordRow"></div>`:''}
+      <div class="tmeter"><i id="tmI"></i><b>⭐</b></div>
+      <canvas id="tc" width="${W}" height="${H}"></canvas>
+      <div class="tbtns">
+        <button class="btn alt" id="tClr">🧽 Hapus</button>
+        <button class="btn" id="tDemo">👀 Contoh</button>
+        <button class="btn warn" id="tSkip">🔀 Ganti</button>
+      </div>
+    </div>`;
+
+  o.querySelectorAll('[data-tcat]').forEach(b=>{
+    b.onclick=()=>{
+      traceCat=b.dataset.tcat;
+      try{localStorage.setItem('traceCat',traceCat);}catch(e){}
+      tone(840,0,.06,'sine',.09);
+      newQ();
+    };
+  });
+
   const cv=o.querySelector('#tc'),cx=cv.getContext('2d');
   const ink=document.createElement('canvas');ink.width=W;ink.height=H;const ik=ink.getContext('2d');
-  const col=color(LETTERS.findIndex(l=>l[0]===q.L));
-  let fs=Math.round(H*.82),font=`700 ${fs}px Fredoka, system-ui, sans-serif`,X0=W/2,Y0=H/2;
   const BR=Math.max(32,Math.round(W*.13));
+  let idx=0, curChar=q.chars[0], col=color(0);
+  let fs=Math.round(H*.82),font=`700 ${fs}px Fredoka, system-ui, sans-serif`,X0=W/2,Y0=H/2;
   let pts=[],dil=null,ready=false,drawing=false,last=null,hue=0,lastT=0,done=false;
+
   const txt=(c)=>{c.font=font;c.textAlign='center';c.textBaseline='alphabetic';};
-  function fit(){const t=document.createElement('canvas').getContext('2d');txt(t);const m=t.measureText(q.L);
+  function renderWordRow(){
+    const row=o.querySelector('#tWordRow');
+    if(!row)return;
+    row.innerHTML=q.chars.map((ch,i)=>{
+      const cls=i<idx?'done':(i===idx?'cur':'');
+      return `<button type="button" class="tChar ${cls}" data-ci="${i}">${ch}${i<idx?'<em>✓</em>':''}</button>`;
+    }).join('');
+    row.querySelectorAll('.tChar').forEach(b=>{
+      b.onclick=()=>{const ch=q.chars[+b.dataset.ci];say(charSpeak(ch),{rate:.78});};
+    });
+  }
+  function fit(){
+    fs=Math.round(H*.82);font=`700 ${fs}px Fredoka, system-ui, sans-serif`;
+    const t=document.createElement('canvas').getContext('2d');txt(t);const m=t.measureText(curChar);
     const a=m.actualBoundingBoxAscent||fs*.7,d=m.actualBoundingBoxDescent||0,l=m.actualBoundingBoxLeft||0,r=m.actualBoundingBoxRight||fs*.3;
-    const k=Math.min(H*.8/(a+d),W*.8/(l+r));fs=Math.round(fs*k);font=`700 ${fs}px Fredoka, system-ui, sans-serif`;
-    X0=W/2+(l-r)*k/2;Y0=H/2+(a-d)*k/2;}
-  function guide(){cx.clearRect(0,0,W,H);txt(cx);cx.fillStyle='#F1ECFF';cx.fillText(q.L,X0,Y0);
-    cx.setLineDash([12,10]);cx.lineWidth=4;cx.strokeStyle='#B9A8F0';cx.strokeText(q.L,X0,Y0);cx.setLineDash([]);}
-  function setup(){fit();
-    const m=document.createElement('canvas');m.width=W;m.height=H;const mc=m.getContext('2d');txt(mc);mc.fillText(q.L,X0,Y0);
-    const md=mc.getImageData(0,0,W,H).data;mc.lineWidth=BR*1.15;mc.lineJoin='round';mc.strokeText(q.L,X0,Y0);dil=mc.getImageData(0,0,W,H).data;
+    const k=Math.min(H*.78/(a+d),W*.78/(l+r));fs=Math.round(fs*k);font=`700 ${fs}px Fredoka, system-ui, sans-serif`;
+    X0=W/2+(l-r)*k/2;Y0=H/2+(a-d)*k/2;
+  }
+  function guide(){
+    cx.clearRect(0,0,W,H);txt(cx);cx.fillStyle='#F1ECFF';cx.fillText(curChar,X0,Y0);
+    cx.setLineDash([12,10]);cx.lineWidth=4;cx.strokeStyle='#B9A8F0';cx.strokeText(curChar,X0,Y0);cx.setLineDash([]);
+  }
+  function setupChar(i){
+    idx=i;curChar=q.chars[idx];done=false;ready=false;drawing=false;
+    const li=LETTERS.findIndex(l=>l[0]===curChar);
+    col=color(li>=0?li:idx*2+1);
+    renderWordRow();
+    ik.clearRect(0,0,W,H);meter(0);
+    fit();
+    const m=document.createElement('canvas');m.width=W;m.height=H;const mc=m.getContext('2d');txt(mc);mc.fillText(curChar,X0,Y0);
+    const md=mc.getImageData(0,0,W,H).data;mc.lineWidth=BR*1.15;mc.lineJoin='round';mc.strokeText(curChar,X0,Y0);dil=mc.getImageData(0,0,W,H).data;
     pts=[];for(let y=3;y<H;y+=6)for(let x=3;x<W;x+=6){if(md[(y*W+x)*4+3]>128)pts.push(y*W+x);}
-    guide();ready=true;}
-  (document.fonts&&document.fonts.load?document.fonts.load(font).catch(()=>{}):Promise.resolve()).then(setup);
+    guide();ready=true;
+  }
+  (document.fonts&&document.fonts.load?document.fonts.load(font).catch(()=>{}):Promise.resolve()).then(()=>setupChar(0));
+
   const P=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
   function seg(a,b){[[cx,`hsl(${hue},85%,60%)`],[ik,'#000']].forEach(([c,st])=>{c.lineCap='round';c.lineJoin='round';c.lineWidth=BR;c.strokeStyle=st;
     c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+.01,b[1]);c.stroke();});}
@@ -1058,14 +1166,33 @@ function buildTrace(o){
   const up=()=>{if(!drawing)return;drawing=false;check();};
   cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
   function check(){const s=stats();meter(s.c);
-    if(s.c>=NEED){finish();return;}
+    if(s.c>=NEED){finishChar();return;}
     if(s.tot>40&&s.out>.48){say('Pelan-pelan ikuti garisnya ya, Ale!');}}
-  async function finish(){done=true;locked=true;txt(cx);cx.fillStyle=col;cx.fillText(q.L,X0,Y0);
-    cv.style.animation='jelly .7s';record(q.L,null);tone(784,0,.12);tone(1047,.1,.2);
-    await wait(700);if(Q!==q)return;await celebrate(q.L,q.win,q.obj,'HEBAT!');if(Q===q)newQ();}
+  async function finishChar(){
+    done=true;txt(cx);cx.fillStyle=col;cx.fillText(curChar,X0,Y0);
+    cv.style.animation='none';cv.offsetHeight;cv.style.animation='jelly .6s';
+    if(NAMA[curChar])record(curChar,null);
+    tone(784,0,.12);tone(1047,.1,.2);
+    if(idx<q.chars.length-1){
+      locked=true;
+      const nextCh=q.chars[idx+1];
+      await wait(520);
+      if(Q!==q||advOpen)return;
+      setupChar(idx+1);
+      locked=false;
+      say(`Bagus! Sekarang ${NAMA[nextCh]?'huruf ':'angka '}${charSpeak(nextCh)}!`);
+      return;
+    }
+    locked=true;
+    await wait(650);if(Q!==q||advOpen)return;
+    if(q.word==='PELANGI')triggerRainbowShow(false);
+    await celebrate(q.ans,q.win,q.obj,'HEBAT!');
+    if(Q===q&&!advOpen)newQ();
+  }
   o.querySelector('#tClr').onclick=()=>{if(!done){clear();swoosh();}};
-  o.querySelector('#tDemo').onclick=async()=>{if(!ready||done)return;clear();say(`Begini, huruf ${NAMA[q.L]}`);
-    for(let k=1;k<=20;k++){if(done||Q!==q)return;guide();cx.save();cx.beginPath();cx.rect(0,0,W,H*k/20);cx.clip();txt(cx);cx.fillStyle=col;cx.globalAlpha=.55;cx.fillText(q.L,X0,Y0);cx.restore();await wait(55);}
+  o.querySelector('#tSkip').onclick=()=>{tone(780,0,.07,'triangle',.1);newQ();};
+  o.querySelector('#tDemo').onclick=async()=>{if(!ready||done)return;clear();say(`Begini, ${NAMA[curChar]?'huruf ':'angka '}${charSpeak(curChar)}`);
+    for(let k=1;k<=20;k++){if(done||Q!==q)return;guide();cx.save();cx.beginPath();cx.rect(0,0,W,H*k/20);cx.clip();txt(cx);cx.fillStyle=col;cx.globalAlpha=.55;cx.fillText(curChar,X0,Y0);cx.restore();await wait(55);}
     await wait(600);if(!done&&Q===q)guide();};
 }
 
