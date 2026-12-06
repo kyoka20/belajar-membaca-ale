@@ -16,7 +16,7 @@
   const TRAMPOLINES = [
     { x: -11, z: -14, col:0xFF6B6B },
     { x:  12, z:  15, col:0x9B72F2 },
-    { x: -15, z:   2, col:0xFF9F43 }
+    { x: -12, z:  -3, col:0xFF9F43 }
   ];
 
   const CHEST_SPOTS = [
@@ -25,12 +25,29 @@
     { x: -12, z:  18 }
   ];
 
+  // Mini-Zoo + Hewan di sekitar area game (termasuk banyak Cicak di dekat Rumah Cicak!)
   const ANIMAL_DEFS = [
-    { name:'Domba',   L:'D', emo:'🐑', say:'Mbek! Halo Ale! Ini Domba, huruf D!',   x: -4, z: 14, col:0xFFF8F0 },
-    { name:'Kelinci', L:'K', emo:'🐰', say:'Lompat lompat! Ini Kelinci, huruf K!', x:  8, z: 12, col:0xFFE4EE },
-    { name:'Bebek',   L:'B', emo:'🦆', say:'Kwek kwek! Ini Bebek, huruf B!',       x: 15, z:-15, col:0xFFD93D },
-    { name:'Kucing',  L:'K', emo:'🐱', say:'Meong! Halo Ale! Ini Kucing, huruf K!',x: -9, z:  8, col:0xFFB870 }
+    // Mini-Zoo & teman pulau
+    { name:'Domba',     L:'D', emo:'🐑', say:'Mbek! Halo Ale! Domba ikut jalan ya!',      x: -7,  z: -14, col:0xFFF8F0 },
+    { name:'Kelinci',   L:'K', emo:'🐰', say:'Lompat lompat! Kelinci ikut Ale!',          x: -11, z: -11, col:0xFFE4EE },
+    { name:'Sapi',      L:'S', emo:'🐄', say:'Mooo! Halo Ale! Ini Sapi di Mini Zoo!',     x: -6,  z: -18, col:0xF4F4F6 },
+    { name:'Panda',     L:'P', emo:'🐼', say:'Halo Ale! Panda lucu ikut jalan!',          x: -13, z: -16, col:0xECEFF4 },
+    { name:'Bebek',     L:'B', emo:'🦆', say:'Kwek kwek! Bebek ikut ke kolam ikan!',      x: 13,  z: -11, col:0xFFD93D },
+    { name:'Kucing',    L:'K', emo:'🐱', say:'Meong! Kucing manis ikut Ale!',             x: -7,  z:  5,  col:0xFFB870 },
+    { name:'Anak Ayam', L:'A', emo:'🐥', say:'Ciap ciap! Anak ayam ikut Ale!',            x:  8,  z:  5,  col:0xFFE066 },
+    { name:'Kura-kura', L:'K', emo:'🐢', say:'Pelan-pelan, Kura-kura ikut Ale!',          x: 11,  z: -17, col:0x66BB6A },
+    // Banyak Cicak lucu di sekitar area game Rumah Cicak (x:0, z:22)!
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak-cicak di dinding! Cicak ikut Ale!',   x: -3.8, z: 19.2, col:0xDDB987, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Hihi! Banyak cicak ikut jalan sama Ale!',   x:  3.6, z: 19.5, col:0xCFA572, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak hijau ikut Ale main!',                x: -4.2, z: 23.6, col:0x81C784, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak kecil ikut Ale cari nyamuk!',         x:  4.2, z: 23.2, col:0xE5C79E, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Wah, teman cicak ikut Ale semua!',          x:  0.4, z: 17.5, col:0xC9A372, kind:'cicak' }
   ];
+
+  const POND_POS = { x: 15.5, z: -14.5, r: 5.2 };
+  const SWAMP_POS = { x: -21, z: 2.2, r: 4.5 };
+  const ROAD_Z = 9.5;
+  const ROAD_HALF_W = 1.9;
 
   let active = false, rafId = 0, mode3D = false, zoomFar = false;
   let hooks = null;
@@ -51,6 +68,9 @@
   let aleGroup, aleParts = {}, targetRing, arrowGroup;
   let portalMeshes = [], butterflies = [], trees = [], clouds = [];
   let animals = [], chests = [], trampMeshes = [], particles = [], shockwaves = [], dustPuffs = [];
+  let pondFishes = [], crocs = [], vehicles = [];
+  let pondSplashCd = 0, swampWarnCd = 0, roadWarnCd = 0, zebraRewardCd = 0, globalAnimalSayCd = 0;
+  let lastRoadSide = 0;
   let fishMesh = null, windmillBlades = null, balloonGroup = null;
   let clockT = 0, prevTs = 0, stepSoundT = 0, dustT = 0;
 
@@ -194,32 +214,54 @@
   function buildCuteAnimal(def){
     const g = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color:def.col, roughness:0.75 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 12), mat);
-    body.scale.set(1, 0.85, 1.25); body.position.y = 0.55; body.castShadow = true; g.add(body);
+    const isCicak = def.kind === 'cicak';
+    if (isCicak) {
+      // Bentuk cicak lucu memanjang dengan ekor goyang
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mat);
+      body.scale.set(0.85, 0.45, 1.85); body.position.y = 0.22; body.castShadow = true; g.add(body);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), mat);
+      hd.scale.set(1.0, 0.65, 1.1); hd.position.set(0, 0.28, 0.58); g.add(hd);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 8), mat);
+      tail.rotation.x = -Math.PI/2; tail.position.set(0, 0.18, -0.82); g.add(tail);
+      const eyeM = new THREE.MeshBasicMaterial({ color:0x1E1E2F });
+      [-0.12, 0.12].forEach(ex=>{
+        const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeM);
+        e.position.set(ex, 0.38, 0.72); g.add(e);
+      });
+    } else {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 12), mat);
+      body.scale.set(1, 0.85, 1.25); body.position.y = 0.55; body.castShadow = true; g.add(body);
 
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 12), mat);
-    hd.position.set(0, 0.95, 0.55); hd.castShadow = true; g.add(hd);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 12), mat);
+      hd.position.set(0, 0.95, 0.55); hd.castShadow = true; g.add(hd);
 
-    const eyeM = new THREE.MeshBasicMaterial({ color:0x222233 });
-    [-0.14, 0.14].forEach(ex=>{
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeM);
-      e.position.set(ex, 1.0, 0.88); g.add(e);
-    });
+      const eyeM = new THREE.MeshBasicMaterial({ color:0x222233 });
+      [-0.14, 0.14].forEach(ex=>{
+        const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeM);
+        e.position.set(ex, 1.0, 0.88); g.add(e);
+      });
 
-    // Cute ears
-    const earH = def.name==='Kelinci' ? 0.55 : 0.22;
-    [-0.18, 0.18].forEach(ex=>{
-      const ear = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(0.08,0.09,earH,8) : new THREE.CylinderGeometry(0.08,0.09,earH,8), mat);
-      ear.position.set(ex, 1.25 + earH*0.25, 0.5); g.add(ear);
-    });
+      const earH = def.name==='Kelinci' ? 0.55 : 0.22;
+      [-0.18, 0.18].forEach(ex=>{
+        const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,earH,8), mat);
+        ear.position.set(ex, 1.25 + earH*0.25, 0.5); g.add(ear);
+      });
+    }
 
     // Floating emoji label above animal
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex(def.emo, '#ffffff', false), transparent:true }));
-    sp.scale.set(1.1, 1.1, 1); sp.position.y = 2.0; g.add(sp);
+    sp.scale.set(isCicak ? 0.92 : 1.1, isCicak ? 0.92 : 1.1, 1);
+    sp.position.y = isCicak ? 1.35 : 2.0;
+    g.add(sp);
 
     g.position.set(def.x, 0, def.z);
     scene.add(g);
-    return { def, mesh:g, cx:def.x, cz:def.z, ph:Math.random()*6.28, cooldown:0, hopT:0 };
+    return {
+      def, mesh:g,
+      homeX:def.x, homeZ:def.z, x:def.x, z:def.z,
+      ph:Math.random()*6.28, cooldown:0, hopT:0, followT:0,
+      orbitOff:(Math.random()-0.5)*2.2
+    };
   }
 
   function buildChest(spot){
@@ -372,12 +414,29 @@
     wm.position.set(8.5, 0, -7.0); wm.rotation.y = -0.5;
     scene.add(wm);
 
-    // Shimmering Blue Lagoon + Wooden Bridge + Jumping Fish
+    // Shimmering Blue Lagoon + Wooden Bridge + Interactive Jumping Colorful Fish + Lily Pads
     const pond = new THREE.Mesh(
-      new THREE.CircleGeometry(5.2, 28),
-      new THREE.MeshStandardMaterial({ color:0x4DA8FF, roughness:0.22, metalness:0.12 })
+      new THREE.CircleGeometry(POND_POS.r, 32),
+      new THREE.MeshStandardMaterial({ color:0x3DA6FF, roughness:0.2, metalness:0.15 })
     );
-    pond.rotation.x = -Math.PI/2; pond.position.set(15.5, 0.035, -14.5); scene.add(pond);
+    pond.rotation.x = -Math.PI/2; pond.position.set(POND_POS.x, 0.035, POND_POS.z); scene.add(pond);
+
+    const pondRim = new THREE.Mesh(
+      new THREE.RingGeometry(POND_POS.r - 0.1, POND_POS.r + 0.55, 32),
+      new THREE.MeshStandardMaterial({ color:0xF4DF9B, roughness:0.9 })
+    );
+    pondRim.rotation.x = -Math.PI/2; pondRim.position.set(POND_POS.x, 0.03, POND_POS.z); scene.add(pondRim);
+
+    // Lily pads & pink lotus flowers
+    [[1.8,-1.5],[-2.1,1.6],[2.4,2.0],[-1.6,-2.2]].forEach(([ox,oz], idx)=>{
+      const pad = new THREE.Mesh(new THREE.CircleGeometry(0.68, 16, 0.3, Math.PI*1.85), new THREE.MeshStandardMaterial({ color:0x3CB371, roughness:0.7 }));
+      pad.rotation.x = -Math.PI/2; pad.rotation.z = idx*1.4;
+      pad.position.set(POND_POS.x + ox, 0.06, POND_POS.z + oz); scene.add(pad);
+      if (idx % 2 === 0) {
+        const lotus = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.32, 7), new THREE.MeshStandardMaterial({ color:0xFF7EB6 }));
+        lotus.position.set(POND_POS.x + ox, 0.18, POND_POS.z + oz); scene.add(lotus);
+      }
+    });
 
     const bridge = new THREE.Mesh(
       new THREE.BoxGeometry(2.2, 0.2, 6.4),
@@ -385,13 +444,156 @@
     );
     bridge.position.set(17.5, 0.16, -12.5); bridge.rotation.y = 0.6; scene.add(bridge);
 
-    fishMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 12, 10),
-      new THREE.MeshStandardMaterial({ color:0xFF9F43, roughness:0.4 })
+    // 6 Interactive Colorful 3D Fish in the pond
+    pondFishes = [];
+    const fCols = [0xFF9F43, 0xFF6B8B, 0xFFD93D, 0x4CC38A, 0x9B72F2, 0xFF5252];
+    fCols.forEach((col, i)=>{
+      const fg = new THREE.Group();
+      const fMat = new THREE.MeshStandardMaterial({ color:col, roughness:0.35 });
+      const fb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), fMat);
+      fb.scale.set(0.7, 0.85, 1.45); fg.add(fb);
+      const ft = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 6), fMat);
+      ft.rotation.x = Math.PI/2; ft.position.z = -0.58; fg.add(ft);
+      const ang = (i / fCols.length) * Math.PI * 2;
+      const rad = 1.6 + (i % 3) * 0.95;
+      fg.position.set(POND_POS.x + Math.cos(ang)*rad, 0.16, POND_POS.z + Math.sin(ang)*rad);
+      scene.add(fg);
+      pondFishes.push({ mesh:fg, ang, rad, spd:0.75 + (i%3)*0.28, jumpT:0, ph:i*1.1 });
+    });
+
+    // Mini-Zoo Cozy Wooden Arch & Sign (near x:-9, z:-14)
+    const zooGate = new THREE.Group();
+    const postMat = new THREE.MeshStandardMaterial({ color:0xB87333, roughness:0.8 });
+    [-2.0, 2.0].forEach(px=>{
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.8, 10), postMat);
+      post.position.set(px, 1.4, 0); post.castShadow = true; zooGate.add(post);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.42, 0.3), new THREE.MeshStandardMaterial({ color:0xFF9F43 }));
+    beam.position.set(0, 2.75, 0); zooGate.add(beam);
+    const zooSp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('🐾', '#4CC38A', false), transparent:true }));
+    zooSp.scale.set(1.65, 1.65, 1); zooSp.position.set(0, 3.6, 0); zooGate.add(zooSp);
+    zooGate.position.set(-9.5, 0, -10.2); zooGate.rotation.y = 0.25;
+    scene.add(zooGate);
+
+    // Crocodile Swamp (Rawa-Rawa + Buaya untuk belajar berhati-hati!)
+    const swamp = new THREE.Mesh(
+      new THREE.CircleGeometry(SWAMP_POS.r, 28),
+      new THREE.MeshStandardMaterial({ color:0x3A7D56, roughness:0.45 })
     );
-    fishMesh.scale.set(1.4, 0.9, 0.7);
-    fishMesh.position.set(14.8, 0.2, -15.2);
-    scene.add(fishMesh);
+    swamp.rotation.x = -Math.PI/2; swamp.position.set(SWAMP_POS.x, 0.036, SWAMP_POS.z); scene.add(swamp);
+    const swampMud = new THREE.Mesh(
+      new THREE.RingGeometry(SWAMP_POS.r - 0.15, SWAMP_POS.r + 0.75, 28),
+      new THREE.MeshStandardMaterial({ color:0x7B6342, roughness:0.95 })
+    );
+    swampMud.rotation.x = -Math.PI/2; swampMud.position.set(SWAMP_POS.x, 0.03, SWAMP_POS.z); scene.add(swampMud);
+    // Swamp reeds & warning sign
+    for (let i = 0; i < 10; i++) {
+      const ra = (i / 10) * Math.PI * 2;
+      const rx = SWAMP_POS.x + Math.cos(ra) * (SWAMP_POS.r + 0.3);
+      const rz = SWAMP_POS.z + Math.sin(ra) * (SWAMP_POS.r + 0.3);
+      const reed = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.35, 6), new THREE.MeshStandardMaterial({ color:0x2E6B3E }));
+      reed.position.set(rx, 0.65, rz); scene.add(reed);
+    }
+    const warnSign = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('⚠️', '#FFD93D', false), transparent:true }));
+    warnSign.scale.set(1.85, 1.85, 1); warnSign.position.set(SWAMP_POS.x + 3.8, 2.2, SWAMP_POS.z + 2.2); scene.add(warnSign);
+
+    // 2 Patrolling 3D Crocodiles in the Swamp
+    crocs = [];
+    for (let i = 0; i < 2; i++) {
+      const cg = new THREE.Group();
+      const cMat = new THREE.MeshStandardMaterial({ color:0x2E8B57, roughness:0.6 });
+      const cBelly = new THREE.MeshStandardMaterial({ color:0x7FD18E, roughness:0.7 });
+      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 2.0), cMat);
+      cb.position.y = 0.24; cg.add(cb);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 1.1), cMat);
+      snout.position.set(0, 0.22, 1.45); cg.add(snout);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.5, 6), cMat);
+      tail.rotation.x = -Math.PI/2; tail.position.set(0, 0.22, -1.65); cg.add(tail);
+      const eyeM = new THREE.MeshBasicMaterial({ color:0xFFD93D });
+      [-0.22, 0.22].forEach(ex=>{
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), eyeM);
+        eye.position.set(ex, 0.5, 0.78); cg.add(eye);
+      });
+      const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.7), cBelly);
+      teeth.position.set(0, 0.14, 1.45); cg.add(teeth);
+      const csp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('🐊', '#2E8B57', false), transparent:true }));
+      csp.scale.set(1.15, 1.15, 1); csp.position.y = 1.45; cg.add(csp);
+      scene.add(cg);
+      crocs.push({ mesh:cg, ang:i*Math.PI, rad:1.9 + i*0.8, spd:0.55 + i*0.18, snapT:0 });
+    }
+
+    // Jalan Raya (Asphalt Road + Zebra Cross + Traffic Light + Cars & Motorcycles!)
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(52, ROAD_HALF_W * 2),
+      new THREE.MeshStandardMaterial({ color:0x3C4252, roughness:0.85 })
+    );
+    road.rotation.x = -Math.PI/2; road.position.set(0, 0.04, ROAD_Z); road.receiveShadow = true; scene.add(road);
+    // Sidewalk edges
+    [-ROAD_HALF_W - 0.18, ROAD_HALF_W + 0.18].forEach(dz=>{
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(52, 0.1, 0.36), new THREE.MeshStandardMaterial({ color:0xD9DCE6 }));
+      curb.position.set(0, 0.05, ROAD_Z + dz); scene.add(curb);
+    });
+    // Dashed center lines
+    const dashMat = new THREE.MeshBasicMaterial({ color:0xFFFFFF });
+    for (let dx = -23; dx <= 23; dx += 3.2) {
+      if (Math.abs(dx) < 3.2) continue;
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), dashMat);
+      dash.rotation.x = -Math.PI/2; dash.position.set(dx, 0.052, ROAD_Z); scene.add(dash);
+    }
+    // Bright Zebra Cross at x = 0
+    for (let iz = -1.35; iz <= 1.36; iz += 0.68) {
+      const st = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.36), dashMat);
+      st.rotation.x = -Math.PI/2; st.position.set(0, 0.056, ROAD_Z + iz); scene.add(st);
+    }
+    // Mini Traffic Light beside Zebra Cross
+    const tlGroup = new THREE.Group();
+    const tlPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.8, 8), new THREE.MeshStandardMaterial({ color:0x555B6E }));
+    tlPole.position.y = 1.4; tlGroup.add(tlPole);
+    const tlBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.2, 0.45), new THREE.MeshStandardMaterial({ color:0x2B2D42 }));
+    tlBox.position.y = 2.6; tlGroup.add(tlBox);
+    [0xFF5252, 0xFFD93D, 0x4CC38A].forEach((c, idx)=>{
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), new THREE.MeshBasicMaterial({ color:c }));
+      l.position.set(0, 2.95 - idx*0.35, 0.24); tlGroup.add(l);
+    });
+    tlGroup.position.set(2.8, 0, ROAD_Z - ROAD_HALF_W - 0.55); scene.add(tlGroup);
+
+    // 3 Colorful Cars + 2 Motorcycles patrolling the road
+    vehicles = [];
+    const vehDefs = [
+      { kind:'car',  col:0xFF5252, dir: 1, lane: ROAD_Z - 0.85, x:-20, spd:4.6, emo:'🚗' },
+      { kind:'moto', col:0xFF9F43, dir: 1, lane: ROAD_Z - 0.85, x:  4, spd:5.8, emo:'🏍️' },
+      { kind:'car',  col:0x4D96FF, dir:-1, lane: ROAD_Z + 0.85, x: 18, spd:4.9, emo:'🚙' },
+      { kind:'moto', col:0x2EC4B6, dir:-1, lane: ROAD_Z + 0.85, x: -6, spd:6.1, emo:'🛵' },
+      { kind:'car',  col:0xFFD93D, dir: 1, lane: ROAD_Z - 0.85, x: 15, spd:4.4, emo:'🚕' }
+    ];
+    const wheelMat = new THREE.MeshStandardMaterial({ color:0x222233, roughness:0.9 });
+    vehDefs.forEach(vd=>{
+      const vg = new THREE.Group();
+      const vMat = new THREE.MeshStandardMaterial({ color:vd.col, roughness:0.35 });
+      if (vd.kind === 'car') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 1.15), vMat);
+        body.position.y = 0.52; body.castShadow = true; vg.add(body);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.52, 0.98), new THREE.MeshStandardMaterial({ color:0xE3F4FF, roughness:0.2 }));
+        cab.position.set(-0.1, 1.05, 0); vg.add(cab);
+        [[-0.65,-0.58],[0.65,-0.58],[-0.65,0.58],[0.65,0.58]].forEach(([wx,wz])=>{
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.18,12), wheelMat);
+          wh.rotation.x = Math.PI/2; wh.position.set(wx, 0.28, wz); vg.add(wh);
+        });
+      } else {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.45, 0.48), vMat);
+        body.position.y = 0.45; body.castShadow = true; vg.add(body);
+        const rider = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshStandardMaterial({ color:0xFFFFFF }));
+        rider.position.set(-0.08, 1.05, 0); vg.add(rider);
+        [-0.48, 0.48].forEach(wx=>{
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.14,12), wheelMat);
+          wh.rotation.x = Math.PI/2; wh.position.set(wx, 0.26, 0); vg.add(wh);
+        });
+      }
+      vg.position.set(vd.x, 0, vd.lane);
+      vg.rotation.y = vd.dir > 0 ? 0 : Math.PI;
+      scene.add(vg);
+      vehicles.push({ ...vd, mesh:vg, brakeT:0 });
+    });
 
     // Floating Hot-Air Balloon in the north sky
     balloonGroup = new THREE.Group();
@@ -799,22 +1001,170 @@
       }
     }
 
-    // Friendly 3D Animals
+    // Friendly 3D Animals & Cicaks — Follow Ale for 5 seconds once she comes close!
+    if (globalAnimalSayCd > 0) globalAnimalSayCd -= dt;
     for (const a of animals) {
       if (a.cooldown > 0) a.cooldown -= dt;
-      if (a.hopT > 0) a.hopT = Math.max(0, a.hopT - dt * 2.5);
-      const ax = a.cx + Math.cos(clockT*0.45 + a.ph) * 2.2;
-      const az = a.cz + Math.sin(clockT*0.45 + a.ph) * 2.2;
-      a.mesh.position.x = ax; a.mesh.position.z = az;
-      a.mesh.position.y = Math.sin(a.hopT * Math.PI) * 1.1;
-      a.mesh.rotation.y = Math.atan2(-Math.sin(clockT*0.45+a.ph), Math.cos(clockT*0.45+a.ph));
-      if (a.cooldown <= 0 && Math.hypot(ale.x - ax, ale.z - az) < 2.0) {
-        a.cooldown = 4.5; a.hopT = 1;
-        spawnBurst3D(ax, az, '#FF7EB6');
-        showFloatMsg(`${a.def.emo} ${a.def.name}!`);
-        hooks.onGreetAnimal(a.def);
+      if (a.hopT > 0) a.hopT = Math.max(0, a.hopT - dt * 2.6);
+      const dAle = Math.hypot(ale.x - a.x, ale.z - a.z);
+
+      // Masuk radius dekat (< 5.0) -> aktifkan mode ikut selama 5 detik penuh!
+      if (dAle < 5.0 && a.followT <= 0.15) {
+        a.followT = 5.0;
+        a.hopT = 1;
+        if (a.cooldown <= 0) {
+          a.cooldown = 6.5;
+          spawnBurst3D(a.x, a.z, a.def.kind === 'cicak' ? '#4CC38A' : '#FF7EB6');
+          showFloatMsg(`${a.def.emo} ${a.def.name} ikut!`);
+          if (globalAnimalSayCd <= 0) {
+            globalAnimalSayCd = 3.2;
+            hooks.onGreetAnimal(a.def);
+          }
+        }
+      }
+
+      let tx, tz, spd;
+      if (a.followT > 0) {
+        a.followT = Math.max(0, a.followT - dt);
+        // Tetap mengikuti Ale selama 5 detik walau Ale sudah keluar dari radius dekat!
+        const angToAle = Math.atan2(a.z - ale.z, a.x - ale.x) + a.orbitOff * 0.25;
+        const keepDist = a.def.kind === 'cicak' ? 1.85 : 2.35;
+        tx = ale.x + Math.cos(angToAle) * keepDist;
+        tz = ale.z + Math.sin(angToAle) * keepDist;
+        spd = a.def.kind === 'cicak' ? 5.8 : 5.1;
+        if (a.hopT <= 0 && dAle > keepDist + 0.5) a.hopT = 0.65;
+      } else {
+        tx = a.homeX + Math.cos(clockT * 0.55 + a.ph) * 2.1;
+        tz = a.homeZ + Math.sin(clockT * 0.55 + a.ph) * 2.1;
+        spd = 2.4;
+      }
+
+      const dx = tx - a.x, dz = tz - a.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.15) {
+        const step = Math.min(dist, spd * dt);
+        a.x += (dx / dist) * step;
+        a.z += (dz / dist) * step;
+        const targetRot = Math.atan2(dx, dz);
+        a.mesh.rotation.y = targetRot;
+      }
+      a.mesh.position.x = a.x;
+      a.mesh.position.z = a.z;
+      a.mesh.position.y = Math.sin(a.hopT * Math.PI) * (a.def.kind === 'cicak' ? 0.55 : 0.95);
+    }
+
+    // Interactive Fish Pond (Ikan mendekat & melompat senang saat Ale di tepi kolam!)
+    if (pondSplashCd > 0) pondSplashCd -= dt;
+    const dPond = Math.hypot(ale.x - POND_POS.x, ale.z - POND_POS.z);
+    const nearPond = dPond < POND_POS.r + 3.0;
+    for (const f of pondFishes) {
+      f.ang += f.spd * dt * (nearPond ? 1.65 : 1.0);
+      if (f.jumpT > 0) f.jumpT = Math.max(0, f.jumpT - dt * 1.9);
+      let fx = POND_POS.x + Math.cos(f.ang) * f.rad;
+      let fz = POND_POS.z + Math.sin(f.ang) * f.rad;
+      if (nearPond) {
+        // Ikan condong mendekat ke sisi tempat Ale berdiri
+        const dirA = Math.atan2(ale.z - POND_POS.z, ale.x - POND_POS.x);
+        fx += Math.cos(dirA) * 0.9;
+        fz += Math.sin(dirA) * 0.9;
+        if (f.jumpT <= 0 && Math.random() < dt * 1.1) {
+          f.jumpT = 1;
+          spawnBurst3D(fx, fz, '#7AD7FF');
+        }
+      }
+      f.mesh.position.set(fx, 0.14 + Math.sin(f.jumpT * Math.PI) * 1.65, fz);
+      f.mesh.rotation.y = -f.ang;
+      f.mesh.rotation.x = f.jumpT > 0 ? Math.cos(f.jumpT * Math.PI) * -0.7 : 0;
+    }
+    if (nearPond && pondSplashCd <= 0) {
+      pondSplashCd = 5.5;
+      pondFishes.forEach(f => { f.jumpT = 1; });
+      spawnBurst3D(POND_POS.x + (ale.x - POND_POS.x)*0.55, POND_POS.z + (ale.z - POND_POS.z)*0.55, '#52C2FF');
+      showFloatMsg('🐟 Byur! Ikan melompat!');
+      hooks.onPondSplash && hooks.onPondSplash();
+    }
+
+    // Crocodile Swamp (Rawa-Rawa + Buaya — edukasi hati-hati!)
+    if (swampWarnCd > 0) swampWarnCd -= dt;
+    for (const cr of crocs) {
+      cr.ang += cr.spd * dt;
+      if (cr.snapT > 0) cr.snapT = Math.max(0, cr.snapT - dt * 2.5);
+      const cx = SWAMP_POS.x + Math.cos(cr.ang) * cr.rad;
+      const cz = SWAMP_POS.z + Math.sin(cr.ang) * cr.rad;
+      cr.mesh.position.set(cx, 0.08 + Math.sin(cr.snapT * Math.PI) * 0.45, cz);
+      cr.mesh.rotation.y = -cr.ang;
+    }
+    const dSwamp = Math.hypot(ale.x - SWAMP_POS.x, ale.z - SWAMP_POS.z);
+    if (dSwamp < SWAMP_POS.r + 0.55) {
+      // Dorong Ale mundur dengan aman & lucu
+      const nx = (ale.x - SWAMP_POS.x) / (dSwamp || 1);
+      const nz = (ale.z - SWAMP_POS.z) / (dSwamp || 1);
+      ale.x = SWAMP_POS.x + nx * (SWAMP_POS.r + 1.85);
+      ale.z = SWAMP_POS.z + nz * (SWAMP_POS.r + 1.85);
+      ale.tx = null; ale.tz = null;
+      ale.jumpT = 1; ale.jumpH = 1.4;
+      crocs.forEach(cr => { cr.snapT = 1; });
+      if (swampWarnCd <= 0) {
+        swampWarnCd = 4.5;
+        spawnBurst3D(SWAMP_POS.x + nx * SWAMP_POS.r, SWAMP_POS.z + nz * SWAMP_POS.r, '#4CC38A');
+        showFloatMsg('🐊 Awas Buaya! Hati-hati!');
+        hooks.onSwampWarn && hooks.onSwampWarn();
       }
     }
+
+    // Jalan Raya: Mobil & Motor + Zebra Cross Safety Learning!
+    if (roadWarnCd > 0) roadWarnCd -= dt;
+    if (zebraRewardCd > 0) zebraRewardCd -= dt;
+    const onRoad = Math.abs(ale.z - ROAD_Z) < ROAD_HALF_W + 0.35;
+    for (const v of vehicles) {
+      if (v.brakeT > 0) {
+        v.brakeT = Math.max(0, v.brakeT - dt);
+      } else {
+        const dv = Math.hypot(ale.x - v.x, ale.z - v.lane);
+        if (onRoad && dv < 2.8) {
+          // Rem otomatis (aman!) + klakson + Ale mundur ke trotoar
+          v.brakeT = 1.8;
+          ale.z = ale.z < ROAD_Z ? ROAD_Z - ROAD_HALF_W - 1.25 : ROAD_Z + ROAD_HALF_W + 1.25;
+          ale.tx = null; ale.tz = null;
+          ale.jumpT = 0.85; ale.jumpH = 1.1;
+          if (roadWarnCd <= 0) {
+            roadWarnCd = 4.2;
+            spawnBurst3D(v.x, v.lane, '#FFD93D');
+            showFloatMsg(`${v.emo} Tin-tin! Hati-hati!`);
+            hooks.onRoadWarn && hooks.onRoadWarn(v.kind);
+          }
+        } else {
+          v.x += v.dir * v.spd * dt;
+          if (v.x > 26) v.x = -26;
+          if (v.x < -26) v.x = 26;
+        }
+      }
+      v.mesh.position.x = v.x;
+      v.mesh.position.y = Math.sin(clockT * 14 + v.x) * 0.03;
+    }
+    // Deteksi menyeberang dengan aman lewat Zebra Cross (x sekitar 0)!
+    const curSide = ale.z < ROAD_Z - ROAD_HALF_W - 0.3 ? -1 : (ale.z > ROAD_Z + ROAD_HALF_W + 0.3 ? 1 : 0);
+    if (curSide !== 0) {
+      if (lastRoadSide !== 0 && curSide !== lastRoadSide && Math.abs(ale.x) < 2.6 && zebraRewardCd <= 0) {
+        zebraRewardCd = 22;
+        spawnBurst3D(ale.x, ale.z, '#FFD93D');
+        showFloatMsg('🦓 Pintar! Zebra Cross! +1 ⭐');
+        hooks.onZebraSafe && hooks.onZebraSafe();
+      }
+      lastRoadSide = curSide;
+    }
+
+    // Road, Pond & Crocodile Swamp on Mini-Map
+    ctx.fillStyle = 'rgba(60,66,82,0.85)';
+    ctx.fillRect(S/2 - 25*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 50*k, ROAD_HALF_W*2*k);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(S/2 - 2*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 4*k, ROAD_HALF_W*2*k);
+
+    ctx.beginPath(); ctx.arc(S/2 + POND_POS.x*k, S/2 + POND_POS.z*k, POND_POS.r*k, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(61,166,255,0.9)'; ctx.fill();
+
+    ctx.beginPath(); ctx.arc(S/2 + SWAMP_POS.x*k, S/2 + SWAMP_POS.z*k, SWAMP_POS.r*k, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(46,125,75,0.92)'; ctx.fill();
 
     // Portals
     let foundPortal = null;
@@ -891,6 +1241,18 @@
     ctx.beginPath(); ctx.arc(S/2, S/2, R, 0, Math.PI*2);
     ctx.fillStyle = 'rgba(124,227,130,0.88)'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+
+    // Road, Pond & Crocodile Swamp on Mini-Map
+    ctx.fillStyle = 'rgba(60,66,82,0.85)';
+    ctx.fillRect(S/2 - 25*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 50*k, ROAD_HALF_W*2*k);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(S/2 - 2*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 4*k, ROAD_HALF_W*2*k);
+
+    ctx.beginPath(); ctx.arc(S/2 + POND_POS.x*k, S/2 + POND_POS.z*k, POND_POS.r*k, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(61,166,255,0.9)'; ctx.fill();
+
+    ctx.beginPath(); ctx.arc(S/2 + SWAMP_POS.x*k, S/2 + SWAMP_POS.z*k, SWAMP_POS.r*k, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(46,125,75,0.92)'; ctx.fill();
 
     // Portals
     PORTALS.forEach(p=>{

@@ -1301,6 +1301,25 @@ if(window.Adventure3D){
         tone(660,0,.09,'triangle',.12);tone(880,.08,.12,'triangle',.12);
         say(def.say);
       },
+      onPondSplash:()=>{
+        for(let i=0;i<5;i++)tone(650+i*110,i*.06,.08,'sine',.1);
+        say('Byur! Lihat Ale, ikan-ikan senang melompat di kolam!');
+      },
+      onSwampWarn:()=>{
+        boing();
+        say('Eits! Hati-hati, Ale! Di rawa ada buaya, jangan terlalu dekat ya!');
+      },
+      onRoadWarn:(kind)=>{
+        // Klakson lucu tin-tin!
+        tone(520,0,.13,'sawtooth',.11);tone(640,0,.13,'sawtooth',.09);
+        tone(520,.18,.15,'sawtooth',.11);tone(640,.18,.15,'sawtooth',.09);
+        const nama=kind==='moto'?'motor':'mobil';
+        say(`Tin-tin! Hati-hati ada ${nama} lewat, Ale! Tengok kanan kiri dan lewat zebra cross ya!`);
+      },
+      onZebraSafe:()=>{
+        addStar(1);tada();confetti();
+        say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
+      },
       onNearPortal:(p)=>{
         tone(784,0,.08,'triangle',.1);tone(1047,.07,.14,'triangle',.1);
         say(`Wah, ${p.title}! Ketuk Main Sekarang!`);
