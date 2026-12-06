@@ -1817,7 +1817,7 @@ function openTreasureMap(fromStart=false){
   if(!window.Adventure3D)return;
   let st=window.Adventure3D.getTreasureState();
   if(!st.active){
-    st=window.Adventure3D.startTreasureHunt();
+    st=window.Adventure3D.startTreasureHunt(false);
     if(!fromStart){
       updMapBtn();
       playRainbowFanfare();

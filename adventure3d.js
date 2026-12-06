@@ -1235,18 +1235,6 @@
       lastRoadSide = curSide;
     }
 
-    // Road, Pond & Crocodile Swamp on Mini-Map
-    ctx.fillStyle = 'rgba(60,66,82,0.85)';
-    ctx.fillRect(S/2 - 25*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 50*k, ROAD_HALF_W*2*k);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(S/2 - 2*k, S/2 + (ROAD_Z - ROAD_HALF_W)*k, 4*k, ROAD_HALF_W*2*k);
-
-    ctx.beginPath(); ctx.arc(S/2 + POND_POS.x*k, S/2 + POND_POS.z*k, POND_POS.r*k, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(61,166,255,0.9)'; ctx.fill();
-
-    ctx.beginPath(); ctx.arc(S/2 + SWAMP_POS.x*k, S/2 + SWAMP_POS.z*k, SWAMP_POS.r*k, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(46,125,75,0.92)'; ctx.fill();
-
     // Portals
     let foundPortal = null;
     for (const p of PORTALS) {
@@ -1672,7 +1660,7 @@
         showFloatMsg('🌈 Pelangi Cantik! ✨');
       }
     },
-    startTreasureHunt(){ return startHuntInternal(true); },
+    startTreasureHunt(notify=true){ return startHuntInternal(notify); },
     getTreasureState(){
       return {
         active: hunt.active,
