@@ -3,71 +3,69 @@
  * ledakan partikel 3D, mini-map, kamera dekat/luas, & fallback 2.5D otomatis.
  */
 (function(){
-  const WORLD_R = 32;
+  const WORLD_R = 40;
   const PORTALS = [
-    { id:'huruf',  x: 0,    z:-22,  emo:'🔤', title:'Pulau Huruf',  sub:'Cari huruf seru!',       col:0xFF6B6B, hex:'#FF6B6B' },
-    { id:'ikan',   x: 21,   z:-11,  emo:'🎣', title:'Danau Ikan',   sub:'Tangkap ikan huruf!',    col:0x4D96FF, hex:'#4D96FF' },
-    { id:'balon',  x: 20,   z: 13,  emo:'🎈', title:'Taman Balon',  sub:'Pecahkan balon!',        col:0x9B72F2, hex:'#9B72F2' },
-    { id:'nyamuk', x: 0,    z: 22,  emo:'🦎', title:'Rumah Cicak',  sub:'Bantu cicak makan!',     col:0x4CC38A, hex:'#4CC38A' },
-    { id:'kado',   x:-20,   z: 13,  emo:'🎁', title:'Bukit Kado',   sub:'Buka kado misteri!',     col:0xFF7EB6, hex:'#FF7EB6' },
-    { id:'jejak',  x:-21,   z:-11,  emo:'✍️', title:'Studio Tulis', sub:'Tulis MAMA, PAPA & kata!',col:0xFF9F43, hex:'#FF9F43' }
+    { id:'huruf',  x: 0,    z:-28,  emo:'🔤', title:'Pulau Huruf',  sub:'Cari huruf seru!',       col:0xFF6B6B, hex:'#FF6B6B' },
+    { id:'ikan',   x: 27,   z:-14,  emo:'🎣', title:'Danau Ikan',   sub:'Tangkap ikan huruf!',    col:0x4D96FF, hex:'#4D96FF' },
+    { id:'balon',  x: 25,   z: 18,  emo:'🎈', title:'Taman Balon',  sub:'Pecahkan balon!',        col:0x9B72F2, hex:'#9B72F2' },
+    { id:'nyamuk', x: 0,    z: 28,  emo:'🦎', title:'Rumah Cicak',  sub:'Bantu cicak makan!',     col:0x4CC38A, hex:'#4CC38A' },
+    { id:'kado',   x:-25,   z: 18,  emo:'🎁', title:'Bukit Kado',   sub:'Buka kado misteri!',     col:0xFF7EB6, hex:'#FF7EB6' },
+    { id:'jejak',  x:-27,   z:-14,  emo:'✍️', title:'Studio Tulis', sub:'Tulis MAMA, PAPA & kata!',col:0xFF9F43, hex:'#FF9F43' }
   ];
 
   const TRAMPOLINES = [
-    { x: -11, z: -14, col:0xFF6B6B },
-    { x:  12, z:  15, col:0x9B72F2 },
-    { x: -12, z:  -3, col:0xFF9F43 }
+    { x: -16, z: -19, col:0xFF6B6B },
+    { x:  16, z:  20, col:0x9B72F2 },
+    { x: -16, z:  -3, col:0xFF9F43 }
   ];
 
   const CHEST_SPOTS = [
-    { x: -14, z: -19 },
-    { x:  16, z:  -2 },
-    { x: -12, z:  18 }
+    { x: -18, z: -24 },
+    { x:  21, z:  -2 },
+    { x: -16, z:  23 }
   ];
 
-  // Mini-Zoo + Hewan di sekitar area game (termasuk banyak Cicak di dekat Rumah Cicak!)
+  // Mini-Zoo + Hewan di sekitar area game (jarak lega agar tidak ramai di layar!)
   const ANIMAL_DEFS = [
     // Mini-Zoo & teman pulau
-    { name:'Domba',     L:'D', emo:'🐑', say:'Mbek! Halo Ale! Domba ikut jalan ya!',      x: -7,  z: -14, col:0xFFF8F0 },
-    { name:'Kelinci',   L:'K', emo:'🐰', say:'Lompat lompat! Kelinci ikut Ale!',          x: -11, z: -11, col:0xFFE4EE },
-    { name:'Sapi',      L:'S', emo:'🐄', say:'Mooo! Halo Ale! Ini Sapi di Mini Zoo!',     x: -6,  z: -18, col:0xF4F4F6 },
-    { name:'Panda',     L:'P', emo:'🐼', say:'Halo Ale! Panda lucu ikut jalan!',          x: -13, z: -16, col:0xECEFF4 },
-    { name:'Bebek',     L:'B', emo:'🦆', say:'Kwek kwek! Bebek ikut ke kolam ikan!',      x: 13,  z: -11, col:0xFFD93D },
-    { name:'Kucing',    L:'K', emo:'🐱', say:'Meong! Kucing manis ikut Ale!',             x: -7,  z:  5,  col:0xFFB870 },
-    { name:'Anak Ayam', L:'A', emo:'🐥', say:'Ciap ciap! Anak ayam ikut Ale!',            x:  8,  z:  5,  col:0xFFE066 },
-    { name:'Kura-kura', L:'K', emo:'🐢', say:'Pelan-pelan, Kura-kura ikut Ale!',          x: 11,  z: -17, col:0x66BB6A },
-    // Banyak Cicak lucu di sekitar area game Rumah Cicak (x:0, z:22)!
-    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak-cicak di dinding! Cicak ikut Ale!',   x: -3.8, z: 19.2, col:0xDDB987, kind:'cicak' },
-    { name:'Cicak',     L:'C', emo:'🦎', say:'Hihi! Banyak cicak ikut jalan sama Ale!',   x:  3.6, z: 19.5, col:0xCFA572, kind:'cicak' },
-    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak hijau ikut Ale main!',                x: -4.2, z: 23.6, col:0x81C784, kind:'cicak' },
-    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak kecil ikut Ale cari nyamuk!',         x:  4.2, z: 23.2, col:0xE5C79E, kind:'cicak' },
-    { name:'Cicak',     L:'C', emo:'🦎', say:'Wah, teman cicak ikut Ale semua!',          x:  0.4, z: 17.5, col:0xC9A372, kind:'cicak' }
+    { name:'Domba',     L:'D', emo:'🐑', say:'Mbek! Halo Ale! Domba ikut jalan ya!',      x:-10,  z:-18, col:0xFFF8F0 },
+    { name:'Kelinci',   L:'K', emo:'🐰', say:'Lompat lompat! Kelinci ikut Ale!',          x:-16,  z:-14, col:0xFFE4EE },
+    { name:'Sapi',      L:'S', emo:'🐄', say:'Mooo! Halo Ale! Ini Sapi di Mini Zoo!',     x: -9,  z:-24, col:0xF4F4F6 },
+    { name:'Panda',     L:'P', emo:'🐼', say:'Halo Ale! Panda lucu ikut jalan!',          x:-18,  z:-20, col:0xECEFF4 },
+    { name:'Bebek',     L:'B', emo:'🦆', say:'Kwek kwek! Bebek ikut ke kolam ikan!',      x: 16,  z:-14, col:0xFFD93D },
+    { name:'Kucing',    L:'K', emo:'🐱', say:'Meong! Kucing manis ikut Ale!',             x: -9,  z:  5, col:0xFFB870 },
+    { name:'Anak Ayam', L:'A', emo:'🐥', say:'Ciap ciap! Anak ayam ikut Ale!',            x: 10,  z:  5, col:0xFFE066 },
+    { name:'Kura-kura', L:'K', emo:'🐢', say:'Pelan-pelan, Kura-kura ikut Ale!',          x: 14,  z:-22, col:0x66BB6A },
+    // 3 Cicak lucu di sekitar area game Rumah Cicak (x:0, z:28)
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak-cicak di dinding! Cicak ikut Ale!',   x: -5.0, z: 24.5, col:0xDDB987, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Hihi! Cicak lucu ikut jalan sama Ale!',     x:  5.0, z: 24.8, col:0xCFA572, kind:'cicak' },
+    { name:'Cicak',     L:'C', emo:'🦎', say:'Cicak hijau ikut Ale main!',                x:  0.4, z: 22.0, col:0x81C784, kind:'cicak' }
   ];
 
-  const POND_POS = { x: 15.5, z: -14.5, r: 5.2 };
-  const SWAMP_POS = { x: -21, z: 2.2, r: 4.5 };
-  const ROAD_Z = 9.5;
+  const POND_POS = { x: 20.5, z: -17.5, r: 5.4 };
+  const SWAMP_POS = { x: -27.5, z: 2.5, r: 4.8 };
+  const ROAD_Z = 11.5;
   const ROAD_HALF_W = 1.9;
 
-  // 3 Rute Berburu Harta Karun (~1 menit jelajah lintas zona pulau!)
+  // 3 Rute Berburu Harta Karun (~1 menit jelajah lintas zona pulau yang luas!)
   const TREASURE_ROUTES = [
     [
-      { x: 11.5, z: -10.5, place:'dekat Kolam Ikan 🐟',   hint:'Ikuti garis merah ke dekat Kolam Ikan!' },
-      { x: -8.5, z: -13.0, place:'dekat Mini Zoo 🐾',     hint:'Sekarang ikuti garis merah ke Mini Zoo!' },
-      { x:  1.2, z:  14.8, place:'seberang Zebra Cross 🦓',hint:'Seberangi Zebra Cross dengan hati-hati menuju titik merah!' },
-      { x: -13.5, z: 16.5, place:'Taman Selatan 💎',      hint:'Hampir sampai! Ikuti garis merah ke tanda silang X!' }
+      { x: 14.5, z: -12.5, place:'dekat Kolam Ikan 🐟',   hint:'Ikuti garis merah ke dekat Kolam Ikan!' },
+      { x:-11.5, z: -16.0, place:'dekat Mini Zoo 🐾',     hint:'Sekarang ikuti garis merah ke Mini Zoo!' },
+      { x:  1.2, z:  18.0, place:'seberang Zebra Cross 🦓',hint:'Seberangi Zebra Cross dengan hati-hati menuju titik merah!' },
+      { x:-17.5, z:  21.5, place:'Taman Selatan 💎',      hint:'Hampir sampai! Ikuti garis merah ke tanda silang X!' }
     ],
     [
-      { x: -9.5, z: -12.5, place:'dekat Mini Zoo 🐾',     hint:'Ikuti garis merah ke dekat Mini Zoo!' },
-      { x:  2.5, z: -19.5, place:'bawah Pelangi 🌈',      hint:'Wah seru! Ikuti garis merah ke bawah Pelangi!' },
-      { x: 13.0, z:  -5.5, place:'dekat Kincir Angin 🌬️', hint:'Ikuti garis merah melewati Kincir Angin!' },
-      { x: 13.5, z:  16.5, place:'Taman Balon 💎',        hint:'Sedikit lagi! Kejar tanda silang X harta karun!' }
+      { x:-12.0, z: -15.5, place:'dekat Mini Zoo 🐾',     hint:'Ikuti garis merah ke dekat Mini Zoo!' },
+      { x:  2.5, z: -24.0, place:'bawah Pelangi 🌈',      hint:'Wah seru! Ikuti garis merah ke bawah Pelangi!' },
+      { x: 16.5, z:  -6.5, place:'dekat Kincir Angin 🌬️', hint:'Ikuti garis merah melewati Kincir Angin!' },
+      { x: 17.5, z:  21.0, place:'Taman Balon 💎',        hint:'Sedikit lagi! Kejar tanda silang X harta karun!' }
     ],
     [
-      { x:  0.5, z:  15.2, place:'seberang Jalan Raya 🚦', hint:'Seberangi Zebra Cross menuju petunjuk pertama!' },
-      { x: 13.2, z:  14.5, place:'dekat Taman Balon 🎈',   hint:'Hebat! Ikuti garis merah ke dekat Taman Balon!' },
-      { x: 12.0, z: -11.5, place:'tepi Kolam Ikan 🐟',     hint:'Lanjut ikuti garis merah ke tepi Kolam Ikan!' },
-      { x: -12.5, z: -17.0, place:'Bukit Utara 💎',        hint:'Harta karun sudah dekat! Cari tanda silang X!' }
+      { x:  0.5, z:  18.5, place:'seberang Jalan Raya 🚦', hint:'Seberangi Zebra Cross menuju petunjuk pertama!' },
+      { x: 17.0, z:  18.5, place:'dekat Taman Balon 🎈',   hint:'Hebat! Ikuti garis merah ke dekat Taman Balon!' },
+      { x: 15.0, z: -13.5, place:'tepi Kolam Ikan 🐟',     hint:'Lanjut ikuti garis merah ke tepi Kolam Ikan!' },
+      { x:-16.5, z: -21.5, place:'Bukit Utara 💎',        hint:'Harta karun sudah dekat! Cari tanda silang X!' }
     ]
   ];
 
@@ -284,7 +282,7 @@
     return {
       def, mesh:g,
       homeX:def.x, homeZ:def.z, x:def.x, z:def.z,
-      ph:Math.random()*6.28, cooldown:0, hopT:0, followT:0,
+      ph:Math.random()*6.28, cooldown:0, hopT:0, followT:0, followCd:0,
       orbitOff:(Math.random()-0.5)*2.2
     };
   }
@@ -549,18 +547,18 @@
 
     // Jalan Raya (Asphalt Road + Zebra Cross + Traffic Light + Cars & Motorcycles!)
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(52, ROAD_HALF_W * 2),
+      new THREE.PlaneGeometry(66, ROAD_HALF_W * 2),
       new THREE.MeshStandardMaterial({ color:0x3C4252, roughness:0.85 })
     );
     road.rotation.x = -Math.PI/2; road.position.set(0, 0.04, ROAD_Z); road.receiveShadow = true; scene.add(road);
     // Sidewalk edges
     [-ROAD_HALF_W - 0.18, ROAD_HALF_W + 0.18].forEach(dz=>{
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(52, 0.1, 0.36), new THREE.MeshStandardMaterial({ color:0xD9DCE6 }));
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(66, 0.1, 0.36), new THREE.MeshStandardMaterial({ color:0xD9DCE6 }));
       curb.position.set(0, 0.05, ROAD_Z + dz); scene.add(curb);
     });
     // Dashed center lines
     const dashMat = new THREE.MeshBasicMaterial({ color:0xFFFFFF });
-    for (let dx = -23; dx <= 23; dx += 3.2) {
+    for (let dx = -30; dx <= 30; dx += 3.2) {
       if (Math.abs(dx) < 3.2) continue;
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), dashMat);
       dash.rotation.x = -Math.PI/2; dash.position.set(dx, 0.052, ROAD_Z); scene.add(dash);
@@ -934,13 +932,20 @@
     });
   }
 
-  function showFloatMsg(txt){
+  function isPopupBusy(){
+    return (portalPop && portalPop.classList.contains('on')) ||
+      !!document.querySelector('#advCardPop.on, #tMapModal.on');
+  }
+
+  function showFloatMsg(txt, force=false){
     if(!stageEl) return;
+    if(!force && isPopupBusy()) return;
+    stageEl.querySelectorAll('.advFloatMsg').forEach(el=>el.remove());
     const d = document.createElement('div');
     d.className = 'advFloatMsg';
     d.textContent = txt;
     stageEl.appendChild(d);
-    setTimeout(()=>d.remove(), 1150);
+    setTimeout(()=>d.remove(), 1100);
   }
 
   function updatePortalUI(p){
@@ -1082,23 +1087,26 @@
       }
     }
 
-    // Friendly 3D Animals & Cicaks — Follow Ale for 5 seconds once she comes close!
+    // Friendly 3D Animals & Cicaks — Follow Ale briefly (2s) with smaller radius (2.8) & 8.5s cooldown!
     if (globalAnimalSayCd > 0) globalAnimalSayCd -= dt;
+    const uiBusy = pickupLocked || isPopupBusy();
     for (const a of animals) {
       if (a.cooldown > 0) a.cooldown -= dt;
+      if (a.followCd > 0) a.followCd -= dt;
       if (a.hopT > 0) a.hopT = Math.max(0, a.hopT - dt * 2.6);
       const dAle = Math.hypot(ale.x - a.x, ale.z - a.z);
 
-      // Masuk radius dekat (< 5.0) -> aktifkan mode ikut selama 5 detik penuh!
-      if (dAle < 5.0 && a.followT <= 0.15) {
-        a.followT = 5.0;
+      // Masuk radius dekat (< 2.8) dan tidak sedang cooldown -> ikut 2 detik lalu istirahat 8.5 detik!
+      if (dAle < 2.8 && a.followT <= 0 && a.followCd <= 0) {
+        a.followT = 2.0;
+        a.followCd = 10.5; // 2 detik ikut + 8.5 detik jeda sebelum bisa ikut lagi
         a.hopT = 1;
-        if (a.cooldown <= 0) {
-          a.cooldown = 6.5;
+        if (!uiBusy && a.cooldown <= 0) {
+          a.cooldown = 10.5;
           spawnBurst3D(a.x, a.z, a.def.kind === 'cicak' ? '#4CC38A' : '#FF7EB6');
-          showFloatMsg(`${a.def.emo} ${a.def.name} ikut!`);
           if (globalAnimalSayCd <= 0) {
-            globalAnimalSayCd = 3.2;
+            globalAnimalSayCd = 9.0;
+            showFloatMsg(`${a.def.emo} ${a.def.name}!`);
             hooks.onGreetAnimal(a.def);
           }
         }
@@ -1107,12 +1115,11 @@
       let tx, tz, spd;
       if (a.followT > 0) {
         a.followT = Math.max(0, a.followT - dt);
-        // Tetap mengikuti Ale selama 5 detik walau Ale sudah keluar dari radius dekat!
         const angToAle = Math.atan2(a.z - ale.z, a.x - ale.x) + a.orbitOff * 0.25;
         const keepDist = a.def.kind === 'cicak' ? 1.85 : 2.35;
         tx = ale.x + Math.cos(angToAle) * keepDist;
         tz = ale.z + Math.sin(angToAle) * keepDist;
-        spd = a.def.kind === 'cicak' ? 5.8 : 5.1;
+        spd = a.def.kind === 'cicak' ? 5.6 : 4.8;
         if (a.hopT <= 0 && dAle > keepDist + 0.5) a.hopT = 0.65;
       } else {
         tx = a.homeX + Math.cos(clockT * 0.55 + a.ph) * 2.1;
@@ -1137,18 +1144,17 @@
     // Interactive Fish Pond (Ikan mendekat & melompat senang saat Ale di tepi kolam!)
     if (pondSplashCd > 0) pondSplashCd -= dt;
     const dPond = Math.hypot(ale.x - POND_POS.x, ale.z - POND_POS.z);
-    const nearPond = dPond < POND_POS.r + 3.0;
+    const nearPond = dPond < POND_POS.r + 2.4;
     for (const f of pondFishes) {
       f.ang += f.spd * dt * (nearPond ? 1.65 : 1.0);
       if (f.jumpT > 0) f.jumpT = Math.max(0, f.jumpT - dt * 1.9);
       let fx = POND_POS.x + Math.cos(f.ang) * f.rad;
       let fz = POND_POS.z + Math.sin(f.ang) * f.rad;
       if (nearPond) {
-        // Ikan condong mendekat ke sisi tempat Ale berdiri
         const dirA = Math.atan2(ale.z - POND_POS.z, ale.x - POND_POS.x);
         fx += Math.cos(dirA) * 0.9;
         fz += Math.sin(dirA) * 0.9;
-        if (f.jumpT <= 0 && Math.random() < dt * 1.1) {
+        if (f.jumpT <= 0 && Math.random() < dt * 0.9) {
           f.jumpT = 1;
           spawnBurst3D(fx, fz, '#7AD7FF');
         }
@@ -1157,8 +1163,8 @@
       f.mesh.rotation.y = -f.ang;
       f.mesh.rotation.x = f.jumpT > 0 ? Math.cos(f.jumpT * Math.PI) * -0.7 : 0;
     }
-    if (nearPond && pondSplashCd <= 0) {
-      pondSplashCd = 5.5;
+    if (nearPond && pondSplashCd <= 0 && !uiBusy) {
+      pondSplashCd = 12.0;
       pondFishes.forEach(f => { f.jumpT = 1; });
       spawnBurst3D(POND_POS.x + (ale.x - POND_POS.x)*0.55, POND_POS.z + (ale.z - POND_POS.z)*0.55, '#52C2FF');
       showFloatMsg('🐟 Byur! Ikan melompat!');
@@ -1176,8 +1182,7 @@
       cr.mesh.rotation.y = -cr.ang;
     }
     const dSwamp = Math.hypot(ale.x - SWAMP_POS.x, ale.z - SWAMP_POS.z);
-    if (dSwamp < SWAMP_POS.r + 0.55) {
-      // Dorong Ale mundur dengan aman & lucu
+    if (dSwamp < SWAMP_POS.r + 0.45) {
       const nx = (ale.x - SWAMP_POS.x) / (dSwamp || 1);
       const nz = (ale.z - SWAMP_POS.z) / (dSwamp || 1);
       ale.x = SWAMP_POS.x + nx * (SWAMP_POS.r + 1.85);
@@ -1185,8 +1190,8 @@
       ale.tx = null; ale.tz = null;
       ale.jumpT = 1; ale.jumpH = 1.4;
       crocs.forEach(cr => { cr.snapT = 1; });
-      if (swampWarnCd <= 0) {
-        swampWarnCd = 4.5;
+      if (swampWarnCd <= 0 && !uiBusy) {
+        swampWarnCd = 7.5;
         spawnBurst3D(SWAMP_POS.x + nx * SWAMP_POS.r, SWAMP_POS.z + nz * SWAMP_POS.r, '#4CC38A');
         showFloatMsg('🐊 Awas Buaya! Hati-hati!');
         hooks.onSwampWarn && hooks.onSwampWarn();
@@ -1203,21 +1208,20 @@
       } else {
         const dv = Math.hypot(ale.x - v.x, ale.z - v.lane);
         if (onRoad && dv < 2.8) {
-          // Rem otomatis (aman!) + klakson + Ale mundur ke trotoar
           v.brakeT = 1.8;
           ale.z = ale.z < ROAD_Z ? ROAD_Z - ROAD_HALF_W - 1.25 : ROAD_Z + ROAD_HALF_W + 1.25;
           ale.tx = null; ale.tz = null;
           ale.jumpT = 0.85; ale.jumpH = 1.1;
-          if (roadWarnCd <= 0) {
-            roadWarnCd = 4.2;
+          if (roadWarnCd <= 0 && !uiBusy) {
+            roadWarnCd = 7.5;
             spawnBurst3D(v.x, v.lane, '#FFD93D');
             showFloatMsg(`${v.emo} Tin-tin! Hati-hati!`);
             hooks.onRoadWarn && hooks.onRoadWarn(v.kind);
           }
         } else {
           v.x += v.dir * v.spd * dt;
-          if (v.x > 26) v.x = -26;
-          if (v.x < -26) v.x = 26;
+          if (v.x > 33) v.x = -33;
+          if (v.x < -33) v.x = 33;
         }
       }
       v.mesh.position.x = v.x;
