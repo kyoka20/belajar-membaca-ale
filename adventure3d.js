@@ -649,11 +649,16 @@
 
   function updatePortalUI(p){
     if(!portalPop) return;
-    if(!p){ portalPop.classList.remove('on'); return; }
+    if(!p){ portalPop.classList.remove('on'); portalPop.onclick = null; return; }
     portalPop.querySelector('.apEmo').textContent = p.emo;
     portalPop.querySelector('.apInfo b').textContent = p.title;
     portalPop.querySelector('.apInfo small').textContent = p.sub;
-    portalPop.querySelector('.apGo').onclick = () => hooks.launchMiniGame(p.id, p.title);
+    const go = (e) => {
+      if (e) e.stopPropagation();
+      hooks.launchMiniGame(p.id, p.title);
+    };
+    portalPop.onclick = go;
+    portalPop.querySelector('.apGo').onclick = go;
     portalPop.classList.add('on');
   }
 
@@ -1034,7 +1039,19 @@
       active = true; prevTs = 0; handleResize();
       cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
     },
-    stop(){ active = false; cancelAnimationFrame(rafId); updatePortalUI(null); },
+    stop(){
+      active = false;
+      cancelAnimationFrame(rafId);
+      ale.tx = null; ale.tz = null;
+      if (ale.nearPortal) {
+        // Geser sedikit dari portal agar saat kembali ke 3D tidak langsung ketutup popup lagi
+        const dx = ale.x - ale.nearPortal.x, dz = ale.z - ale.nearPortal.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d < 5.2) { ale.x = ale.nearPortal.x + (dx / d) * 5.6; ale.z = ale.nearPortal.z + (dz / d) * 5.6; }
+        ale.nearPortal = null;
+      }
+      updatePortalUI(null);
+    },
     toggleZoom(){ zoomFar = !zoomFar; return zoomFar; },
     resize: handleResize,
     getCollected(){ return collectedCount; },

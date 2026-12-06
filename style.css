@@ -175,11 +175,12 @@ section.on{display:block}
 .advHero p{margin:4px 0 0;font-size:15px;opacity:.95}
 .advHeroBtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
 .advStartBtn{
-  font-family:inherit;border:0;background:var(--yellow);color:var(--ink);
-  font-size:20px;font-weight:700;padding:12px 22px;border-radius:20px;cursor:pointer;
-  box-shadow:0 5px 0 rgba(46,42,74,.18);flex:1;min-width:190px;
+  font-family:inherit;border:0;background:linear-gradient(180deg,#FFE259,#FFC933);color:var(--ink);
+  font-size:22px;font-weight:700;padding:15px 24px;min-height:56px;border-radius:22px;cursor:pointer;
+  box-shadow:0 6px 0 rgba(46,42,74,.2),0 8px 18px rgba(46,42,74,.14);flex:1;min-width:200px;
+  transition:transform .12s,box-shadow .12s;
 }
-.advStartBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(46,42,74,.18)}
+.advStartBtn:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(46,42,74,.2)}
 .advStat{
   background:rgba(255,255,255,.22);border-radius:16px;padding:8px 14px;
   font-size:15px;font-weight:700;backdrop-filter:blur(4px);
@@ -221,15 +222,30 @@ section.on{display:block}
 .advStage:has(.advPortalPop.on) .advGuide{opacity:0}
 .advPortalPop{
   position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;
-  background:#fff;border:4px solid var(--yellow);border-radius:24px;padding:10px 14px;
-  box-shadow:0 10px 26px rgba(46,42,74,.25);display:none;align-items:center;gap:10px;
-  max-width:calc(100% - 20px);animation:jelly .45s;
+  background:#fff;border:4px solid var(--yellow);border-radius:26px;padding:12px 14px;
+  box-shadow:0 12px 28px rgba(46,42,74,.28);display:none;flex-direction:column;align-items:stretch;gap:10px;
+  width:min(calc(100% - 20px),340px);animation:jelly .45s;cursor:pointer;
 }
 .advPortalPop.on{display:flex}
-.advPortalPop .apEmo{font-size:44px;line-height:1}
-.advPortalPop .apInfo b{display:block;font-size:18px;color:var(--ink)}
-.advPortalPop .apInfo small{font-size:13px;color:var(--muted)}
-.advPortalPop .btn{font-size:17px;padding:10px 16px;white-space:nowrap}
+.advPortalPop .apHead{display:flex;align-items:center;gap:12px}
+.advPortalPop .apEmo{font-size:48px;line-height:1;flex-shrink:0;animation:bob 1.4s ease-in-out infinite}
+.advPortalPop .apInfo{text-align:left;min-width:0}
+.advPortalPop .apInfo b{display:block;font-size:20px;line-height:1.15;color:var(--ink)}
+.advPortalPop .apInfo small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.advPortalPop .apGo{
+  width:100%;min-height:58px;font-size:22px;font-weight:700;padding:13px 20px;border-radius:20px;
+  background:linear-gradient(180deg,#5CE09B 0%,#34B878 100%);color:#fff;
+  box-shadow:0 6px 0 #238756,0 10px 20px rgba(52,184,120,.35);
+  letter-spacing:.3px;white-space:nowrap;animation:apPulse 1.3s ease-in-out infinite;
+  transition:transform .1s,box-shadow .1s;
+}
+.advPortalPop .apGo:active{
+  animation:none;transform:translateY(4px) scale(.97);box-shadow:0 2px 0 #238756;
+}
+@keyframes apPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.035)}
+}
 .advFloatMsg{
   position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:7;
   font-size:32px;font-weight:700;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke;
@@ -258,11 +274,13 @@ section.on{display:block}
 }
 .advMiniBtns button.advIconBtn svg{width:20px;height:20px;display:block}
 .advMiniBtns button:active{transform:scale(.92)}
-.advWrap.full{
-  position:fixed;inset:0;z-index:65;margin:0;border-radius:0;padding:10px;
+.advWrap.on.full{
+  position:fixed;inset:0;z-index:65;margin:0;border-radius:0;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
   display:flex;flex-direction:column;background:var(--bg);
 }
-.advWrap.full .advStage{flex:1;height:auto;max-height:none}
+.advWrap.on.full .advStage{flex:1;height:auto;max-height:none}
+.hide{display:none !important}
 
 /* Eye-pleasing Cartoonic Letter Pickup Card */
 .advCardPop{
@@ -731,8 +749,8 @@ body.kid .kidOff{display:block}
   #advMini{width:64px;height:64px}
   .advMiniBtns button{font-size:12px;padding:4px 8px}
   .advMiniBtns button.advIconBtn{width:36px;height:36px;padding:0}
-  .advPortalPop{padding:8px 12px;gap:8px}
-  .advPortalPop .apEmo{font-size:34px}
-  .advPortalPop .apInfo b{font-size:15px}
-  .advPortalPop .btn{font-size:15px;padding:8px 12px}
+  .advPortalPop{padding:11px 12px;gap:9px;width:calc(100% - 16px)}
+  .advPortalPop .apEmo{font-size:42px}
+  .advPortalPop .apInfo b{font-size:18px}
+  .advPortalPop .apGo{min-height:56px;font-size:21px;padding:12px 16px}
 }

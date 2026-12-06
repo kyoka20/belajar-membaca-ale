@@ -215,7 +215,21 @@ function confetti(){
 }
 
 /* ---------- Tabs (4 tab rapi: Huruf, Suku Kata, Main, Koleksi) ---------- */
+function exitAdvFullscreen(){
+  const w=document.getElementById('advWrap');
+  if(w&&w.classList.contains('full')){
+    w.classList.remove('full');
+    const btn=document.getElementById('advFullBtn');
+    if(btn&&typeof ICON_FULL_ENTER==='string'){
+      btn.innerHTML=ICON_FULL_ENTER;
+      btn.setAttribute('aria-label','Layar penuh 3D');
+    }
+  }
+}
 function switchTab(id){
+  exitAdvFullscreen();
+  const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
+  stopSpeak();
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===id));
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
   tone(900,0,.04,'sine',.08);
@@ -891,28 +905,29 @@ const listening=()=>Q&&Q.listen;
 async function pick(b,x){
   if(locked||Date.now()<guardUntil||listening())return;
   if(b.classList.contains('wrong'))return;
-  if(Q.susun){
-    const need=Q.sy[Q.step];
+  const q=Q;
+  if(q.susun){
+    const need=q.sy[q.step];
     if(x.label===need&&!b.disabled){
-      popS();say(need,{rate:.72});const slot=document.querySelectorAll('#slots .slot')[Q.step];
-      slot.textContent=need;slot.style.background=color(Q.step*3+1);slot.classList.add('filled');
-      b.style.visibility='hidden';b.disabled=true;b.classList.remove('hintme');Q.step++;Q.miss=0;
-      if(Q.step===Q.sy.length){locked=true;await wait(650);await celebrate(Q.ans,Q.win,Q.obj,null,!!Q.missAny);newQ();}
+      popS();say(need,{rate:.72});const slot=document.querySelectorAll('#slots .slot')[q.step];
+      slot.textContent=need;slot.style.background=color(q.step*3+1);slot.classList.add('filled');
+      b.style.visibility='hidden';b.disabled=true;b.classList.remove('hintme');q.step++;q.miss=0;
+      if(q.step===q.sy.length){locked=true;await wait(650);if(Q!==q||advOpen)return;await celebrate(q.ans,q.win,q.obj,null,!!q.missAny);if(Q===q&&!advOpen)newQ();}
     }else wrong(b);
     return;
   }
-  if(Q.kado){
+  if(q.kado){
     const g=b.querySelector('.gbox');
-    if(x.ok){record(Q.L,!Q.miss);locked=true;g.classList.add('reveal');g.innerHTML=pic(Q.item.e,90);tone(1047,0,.15);tone(1319,.1,.15);tone(1568,.2,.3);
-      await wait(1000);await celebrate(Q.ans,Q.win,Q.obj,null,!!Q.missAny);newQ();}
+    if(x.ok){record(q.L,!q.miss);locked=true;g.classList.add('reveal');g.innerHTML=pic(q.item.e,90);tone(1047,0,.15);tone(1319,.1,.15);tone(1568,.2,.3);
+      await wait(900);if(Q!==q||advOpen)return;await celebrate(q.ans,q.win,q.obj,null,!!q.missAny);if(Q===q&&!advOpen)newQ();}
     else{g.style.animation='none';g.textContent=rnd(['🧦','💨','🥔','🫙']);wrong(b);}
     return;
   }
   if(x.ok){
-    record(Q.L,!Q.miss);
+    record(q.L,!q.miss);
     locked=true;b.classList.add('right');stamp(b,'✅');tone(880,0,.12);tone(1320,.1,.2);
-    await wait(280);
-    await celebrate(Q.ans,Q.win,Q.obj,null,!!Q.missAny);newQ();
+    await wait(280);if(Q!==q||advOpen)return;
+    await celebrate(q.ans,q.win,q.obj,null,!!q.missAny);if(Q===q&&!advOpen)newQ();
   }else wrong(b);
 }
 document.getElementById('repeatQ').onclick=askQ;
@@ -1000,11 +1015,15 @@ function updAdvHeroStats(){
 }
 
 function openAdventure(speak=true){
-  advOpen=true;fromAdv=false;
+  advOpen=true;fromAdv=false;locked=false;
+  const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
+  stopSpeak();
   arenaStop();
   document.getElementById('advWrap').classList.add('on');
   document.getElementById('qBox').classList.add('hide');
   document.getElementById('backAdvBar').classList.remove('on');
+  document.querySelector('.gCatRow')?.classList.remove('hide');
+  document.getElementById('gmenu')?.classList.remove('hide');
   document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
   window.Adventure3D&&window.Adventure3D.start();
   if(speak){
@@ -1015,19 +1034,27 @@ function openAdventure(speak=true){
 }
 
 function openMiniGame(mId, launchedFromAdv=false, portalTitle=''){
-  advOpen=false;fromAdv=launchedFromAdv;
+  advOpen=false;fromAdv=launchedFromAdv;locked=false;
+  exitAdvFullscreen();
+  clearTimeout(advCardTimer);advCardLocked=false;
+  document.getElementById('advCardPop')?.classList.remove('on');
+  const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
+  stopSpeak();
   window.Adventure3D&&window.Adventure3D.stop();
   document.getElementById('advWrap').classList.remove('on');
   document.getElementById('qBox').classList.remove('hide');
   const bar=document.getElementById('backAdvBar');
   bar.classList.toggle('on',launchedFromAdv);
+  document.querySelector('.gCatRow')?.classList.toggle('hide',launchedFromAdv);
+  document.getElementById('gmenu')?.classList.toggle('hide',launchedFromAdv);
   if(launchedFromAdv){
     document.getElementById('backAdvTitle').textContent=`🗺️ Dari Petualangan: ${portalTitle}`;
   }
   mix=mId==='campur';if(!mix)mode=mId;
   document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===mId));
   newQ();qInit=true;
-  document.getElementById('qBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+  const targetScroll=launchedFromAdv?bar:document.getElementById('qBox');
+  requestAnimationFrame(()=>targetScroll.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
 document.getElementById('advHeroStart').onclick=()=>openAdventure(true);
