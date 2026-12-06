@@ -110,6 +110,10 @@
           <span class="advChip" id="advStarHud">⭐ 0</span>
           <span class="advChip" id="advFoundHud">🔤 0</span>
         </div>
+        <button type="button" class="advMapBtn" id="advMapBtn" aria-label="Peta Harta Karun" title="Buka Peta Harta Karun">
+          <span class="mbEmo">🗺️</span>
+          <span class="mbLbl" id="advMapLbl">Harta Karun</span>
+        </button>
         <div class="advMiniWrap">
           <canvas id="advMini" width="120" height="120"></canvas>
           <div class="advMiniBtns">
@@ -271,6 +275,25 @@
   <span>📲 Simpan ke Layar Utama: ketuk <b>Bagikan (⬆️)</b> → <b>Tambahkan ke Layar Utama</b></span>
   <button type="button" id="iosHintClose" aria-label="Tutup">✕</button>
 </div>
+<!-- PETA HARTA KARUN INTERAKTIF -->
+<div class="modal tMapModal" id="tMapModal">
+  <div class="tMapCard">
+    <div class="tMapHead">
+      <div>
+        <h3>🗺️ Peta Harta Karun Ale</h3>
+        <div class="tMapSub" id="tMapSub">Ikuti garis merah putus-putus sampai tanda ❌!</div>
+      </div>
+      <button class="closeBtn" id="closeTMap" aria-label="Tutup">✕</button>
+    </div>
+    <div class="tMapCanvasWrap">
+      <canvas id="tMapCanvas" width="340" height="340"></canvas>
+      <div class="tMapComp">🧭</div>
+    </div>
+    <div class="tMapHint" id="tMapHint">Ketuk titik di peta untuk dengar petunjuk 👆</div>
+    <button class="btn ok tMapGo" id="tMapGo" type="button">🧭 AYO IKUTI GARIS MERAH!</button>
+  </div>
+</div>
+
 <div class="rainbowShow" id="rainbowShow" aria-hidden="true"></div>
 <div class="confetti" id="confetti"></div>
 <div class="toast" id="toast"></div>

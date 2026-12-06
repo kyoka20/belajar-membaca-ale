@@ -49,6 +49,28 @@
   const ROAD_Z = 9.5;
   const ROAD_HALF_W = 1.9;
 
+  // 3 Rute Berburu Harta Karun (~1 menit jelajah lintas zona pulau!)
+  const TREASURE_ROUTES = [
+    [
+      { x: 11.5, z: -10.5, place:'dekat Kolam Ikan 🐟',   hint:'Ikuti garis merah ke dekat Kolam Ikan!' },
+      { x: -8.5, z: -13.0, place:'dekat Mini Zoo 🐾',     hint:'Sekarang ikuti garis merah ke Mini Zoo!' },
+      { x:  1.2, z:  14.8, place:'seberang Zebra Cross 🦓',hint:'Seberangi Zebra Cross dengan hati-hati menuju titik merah!' },
+      { x: -13.5, z: 16.5, place:'Taman Selatan 💎',      hint:'Hampir sampai! Ikuti garis merah ke tanda silang X!' }
+    ],
+    [
+      { x: -9.5, z: -12.5, place:'dekat Mini Zoo 🐾',     hint:'Ikuti garis merah ke dekat Mini Zoo!' },
+      { x:  2.5, z: -19.5, place:'bawah Pelangi 🌈',      hint:'Wah seru! Ikuti garis merah ke bawah Pelangi!' },
+      { x: 13.0, z:  -5.5, place:'dekat Kincir Angin 🌬️', hint:'Ikuti garis merah melewati Kincir Angin!' },
+      { x: 13.5, z:  16.5, place:'Taman Balon 💎',        hint:'Sedikit lagi! Kejar tanda silang X harta karun!' }
+    ],
+    [
+      { x:  0.5, z:  15.2, place:'seberang Jalan Raya 🚦', hint:'Seberangi Zebra Cross menuju petunjuk pertama!' },
+      { x: 13.2, z:  14.5, place:'dekat Taman Balon 🎈',   hint:'Hebat! Ikuti garis merah ke dekat Taman Balon!' },
+      { x: 12.0, z: -11.5, place:'tepi Kolam Ikan 🐟',     hint:'Lanjut ikuti garis merah ke tepi Kolam Ikan!' },
+      { x: -12.5, z: -17.0, place:'Bukit Utara 💎',        hint:'Harta karun sudah dekat! Cari tanda silang X!' }
+    ]
+  ];
+
   let active = false, rafId = 0, mode3D = false, zoomFar = false;
   let hooks = null;
   let stageEl = null, portalPop = null, miniCanvas = null, miniCtx = null;
@@ -71,6 +93,9 @@
   let pondFishes = [], crocs = [], vehicles = [];
   let pondSplashCd = 0, swampWarnCd = 0, roadWarnCd = 0, zebraRewardCd = 0, globalAnimalSayCd = 0;
   let lastRoadSide = 0;
+  // Treasure Hunt 3D state
+  let mapScrollMesh = null, trailDots = [], clueMarker = null, treasureXMesh = null, finalChestMesh = null;
+  let hunt = { active:false, routeIdx:-1, step:0, points:[], foundAt:0 };
   let fishMesh = null, windmillBlades = null, balloonGroup = null;
   let clockT = 0, prevTs = 0, stepSoundT = 0, dustT = 0;
 
@@ -767,6 +792,62 @@
     arrowGroup.add(cone); arrowGroup.position.y = 0.5;
     scene.add(arrowGroup);
 
+    // === TREASURE HUNT 3D OBJECTS (Peta Gulungan, Garis Merah Putus-Putus, Petunjuk & X Harta Karun) ===
+    // 1. Gulungan Peta Harta Karun di dekat Plaza (bisa langsung diambil Ale!)
+    mapScrollMesh = new THREE.Group();
+    const scrollRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.15, 0.1, 8, 24),
+      new THREE.MeshStandardMaterial({ color:0xFF3B30, emissive:0xFF3B30, emissiveIntensity:0.45 })
+    );
+    scrollRing.rotation.x = Math.PI/2; scrollRing.position.y = 0.14; mapScrollMesh.add(scrollRing);
+    const scrollSp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('🗺️', '#FFD93D', true), transparent:true }));
+    scrollSp.scale.set(2.3, 2.3, 1); scrollSp.position.y = 2.0; mapScrollMesh.add(scrollSp);
+    mapScrollMesh.position.set(5.2, 0, -2.5);
+    scene.add(mapScrollMesh);
+
+    // 2. Jalur Hint Merah Putus-Putus (22 garis/titik merah menyala di atas tanah 3D)
+    trailDots = [];
+    const trailMat = new THREE.MeshStandardMaterial({ color:0xFF2D2D, emissive:0xFF1E1E, emissiveIntensity:0.65, roughness:0.3 });
+    for (let i = 0; i < 22; i++) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.85), trailMat);
+      dash.visible = false;
+      scene.add(dash);
+      trailDots.push(dash);
+    }
+
+    // 3. Penanda Pos Petunjuk (cincin merah-emas + ikon kaca pembesar)
+    clueMarker = new THREE.Group();
+    const cmRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.55, 0.15, 10, 28),
+      new THREE.MeshStandardMaterial({ color:0xFF3B30, emissive:0xFF3B30, emissiveIntensity:0.55 })
+    );
+    cmRing.rotation.x = Math.PI/2; cmRing.position.y = 0.2; clueMarker.add(cmRing);
+    const cmSp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('🔍', '#FF3B30', true), transparent:true }));
+    cmSp.scale.set(2.2, 2.2, 1); cmSp.position.y = 2.3; clueMarker.add(cmSp);
+    clueMarker.visible = false;
+    scene.add(clueMarker);
+
+    // 4. Tanda Silang Merah Besar (X) + Peti Harta Karun Emas Raksasa
+    treasureXMesh = new THREE.Group();
+    const xMat = new THREE.MeshStandardMaterial({ color:0xFF2D2D, emissive:0xFF1E1E, emissiveIntensity:0.55 });
+    [-Math.PI/4, Math.PI/4].forEach(rot => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.65), xMat);
+      bar.rotation.y = rot; bar.position.y = 0.1; treasureXMesh.add(bar);
+    });
+    const xGlow = new THREE.Mesh(
+      new THREE.RingGeometry(1.9, 2.35, 28),
+      new THREE.MeshBasicMaterial({ color:0xFFD93D, side:THREE.DoubleSide, transparent:true, opacity:0.85 })
+    );
+    xGlow.rotation.x = -Math.PI/2; xGlow.position.y = 0.12; treasureXMesh.add(xGlow);
+    const xSp = new THREE.Sprite(new THREE.SpriteMaterial({ map:makeBadgeTex('❌', '#FFF3C4', true), transparent:true }));
+    xSp.scale.set(2.5, 2.5, 1); xSp.position.y = 2.6; treasureXMesh.add(xSp);
+    treasureXMesh.visible = false;
+    scene.add(treasureXMesh);
+
+    finalChestMesh = buildChest({ x:0, z:0 });
+    finalChestMesh.mesh.scale.setScalar(1.45);
+    finalChestMesh.mesh.visible = false;
+
     aleGroup = buildAle3D();
     aleGroup.position.set(ale.x, 0, ale.z);
     scene.add(aleGroup);
@@ -1177,6 +1258,97 @@
       if (foundPortal) { ale.jumpT = 0.7; ale.jumpH = 1.1; hooks.onNearPortal(foundPortal); }
     }
 
+    // === TREASURE HUNT 3D UPDATE (Peta, Jalur Merah Putus-Putus, 3 Pos Petunjuk & Harta Karun X) ===
+    if (mapScrollMesh) {
+      mapScrollMesh.visible = !hunt.active;
+      if (!hunt.active) {
+        mapScrollMesh.rotation.y = clockT * 1.4;
+        mapScrollMesh.position.y = Math.sin(clockT * 3) * 0.18;
+        if (!pickupLocked && Math.hypot(ale.x - mapScrollMesh.position.x, ale.z - mapScrollMesh.position.z) < 2.1) {
+          startHuntInternal(true);
+        }
+      }
+    }
+
+    if (hunt.active && hunt.points.length) {
+      const targetPt = hunt.points[hunt.step];
+      const isFinal = hunt.step === hunt.points.length - 1;
+
+      if (clueMarker) {
+        clueMarker.visible = !isFinal;
+        if (!isFinal) {
+          clueMarker.position.set(targetPt.x, 0, targetPt.z);
+          clueMarker.rotation.y = clockT * 1.6;
+        }
+      }
+      if (treasureXMesh) {
+        treasureXMesh.visible = isFinal;
+        if (isFinal) {
+          treasureXMesh.position.set(targetPt.x, 0, targetPt.z);
+          const sc = 1 + Math.sin(clockT * 5) * 0.08;
+          treasureXMesh.scale.set(sc, 1, sc);
+        }
+      }
+      if (finalChestMesh) {
+        finalChestMesh.mesh.visible = false;
+      }
+
+      // Jalur Hint Merah Putus-Putus mengalir dari Ale menuju Pos aktif!
+      const dx = targetPt.x - ale.x, dz = targetPt.z - ale.z;
+      const dist = Math.hypot(dx, dz);
+      const ang = Math.atan2(dx, dz);
+      const spacing = 1.75;
+      const flow = (clockT * 2.4) % spacing;
+      for (let i = 0; i < trailDots.length; i++) {
+        const d = (i + 1) * spacing + flow;
+        const dot = trailDots[i];
+        if (d < dist - 1.2) {
+          dot.visible = true;
+          const t = d / (dist || 1);
+          dot.position.set(ale.x + dx * t, 0.09 + Math.sin(clockT * 6 - i * 0.5) * 0.03, ale.z + dz * t);
+          dot.rotation.y = ang;
+        } else {
+          dot.visible = false;
+        }
+      }
+
+      // Cek apakah Ale sudah sampai di Pos Petunjuk / Tanda X!
+      if (!pickupLocked && dist < 2.25) {
+        if (!isFinal) {
+          const foundStep = hunt.step + 1;
+          const nextPt = hunt.points[hunt.step + 1];
+          hunt.step++;
+          ale.jumpT = 1; ale.jumpH = 1.7; ale.spinT = 1;
+          spawnBurst3D(targetPt.x, targetPt.z, '#FF3B30');
+          spawnBurst3D(targetPt.x, targetPt.z, '#FFD93D');
+          showFloatMsg(`🗺️ Petunjuk ${foundStep}/3! ✨`);
+          hooks.onTreasureClue && hooks.onTreasureClue(foundStep, hunt.points.length - 1, targetPt, nextPt);
+        } else {
+          // HARTA KARUN DITEMUKAN!!
+          hunt.active = false;
+          trailDots.forEach(d => { d.visible = false; });
+          if (clueMarker) clueMarker.visible = false;
+          if (treasureXMesh) treasureXMesh.visible = false;
+          if (finalChestMesh) {
+            finalChestMesh.mesh.position.set(targetPt.x, 0, targetPt.z);
+            finalChestMesh.mesh.visible = true;
+            finalChestMesh.lidPivot.rotation.x = -1.25;
+            setTimeout(()=>{ if (finalChestMesh) finalChestMesh.mesh.visible = false; }, 5500);
+          }
+          ale.jumpT = 1; ale.jumpH = 2.4; ale.spinT = 1.6;
+          ['#FFD93D','#FF5252','#4CC38A','#4D96FF','#FF7EB6'].forEach((c, i)=>{
+            spawnBurst3D(targetPt.x + Math.cos(i*1.25)*1.8, targetPt.z + Math.sin(i*1.25)*1.8, c);
+          });
+          showFloatMsg('💎 HARTA KARUN! +5 ⭐');
+          hooks.onTreasureWin && hooks.onTreasureWin(targetPt);
+        }
+      }
+    } else {
+      trailDots.forEach(d => { d.visible = false; });
+      if (clueMarker) clueMarker.visible = false;
+      if (treasureXMesh) treasureXMesh.visible = false;
+    }
+
     // Spectacular Rainbow Show 3D animation
     if (rainbowShowT > 0) {
       rainbowShowT = Math.max(0, rainbowShowT - dt);
@@ -1267,6 +1439,27 @@
       ctx.beginPath(); ctx.arc(S/2 + o.x*k, S/2 + o.z*k, isM?4.5:2.5, 0, Math.PI*2);
       ctx.fillStyle = isM ? '#FFD93D' : '#ffffff'; ctx.fill();
     });
+
+    // Treasure Hunt Red Dashed Path on Mini-Map!
+    if (hunt.active && hunt.points.length) {
+      ctx.save();
+      ctx.strokeStyle = '#FF2D2D';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(S/2 + ale.x*k, S/2 + ale.z*k);
+      for (let i = hunt.step; i < hunt.points.length; i++) {
+        ctx.lineTo(S/2 + hunt.points[i].x*k, S/2 + hunt.points[i].z*k);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const fin = hunt.points[hunt.points.length - 1];
+      ctx.fillStyle = '#FF2D2D';
+      ctx.font = '700 11px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✕', S/2 + fin.x*k, S/2 + fin.z*k);
+      ctx.restore();
+    }
 
     // Ale dot
     ctx.beginPath(); ctx.arc(S/2 + ale.x*k, S/2 + ale.z*k, 5, 0, Math.PI*2);
@@ -1400,6 +1593,24 @@
     } else if (fbCanvas) { fbCanvas.width = w; fbCanvas.height = h; }
   }
 
+  function startHuntInternal(notify){
+    if (!hunt.active) {
+      hunt.routeIdx = (hunt.routeIdx + 1) % TREASURE_ROUTES.length;
+      hunt.points = TREASURE_ROUTES[hunt.routeIdx].map(p => ({ ...p }));
+      hunt.step = 0;
+      hunt.active = true;
+      hunt.foundAt = Date.now();
+      ale.tx = null; ale.tz = null;
+      ale.jumpT = 0.85; ale.jumpH = 1.4;
+      if (mode3D) spawnBurst3D(ale.x, ale.z, '#FFD93D');
+      showFloatMsg('🗺️ Dapat Peta Harta Karun!');
+      if (notify && hooks && hooks.onTreasureStart) {
+        hooks.onTreasureStart(hunt.points[0]);
+      }
+    }
+    return window.Adventure3D.getTreasureState();
+  }
+
   window.Adventure3D = {
     PORTALS,
     init(stage, popEl, miniEl, cbHooks){
@@ -1409,7 +1620,7 @@
 
       let dragging = false;
       stageEl.addEventListener('pointerdown', e=>{
-        if (e.target.closest('.advPortalPop,.advCardPop,.advMiniBtns')) return;
+        if (e.target.closest('.advPortalPop,.advCardPop,.advMiniBtns,.advMapBtn,.tMapModal')) return;
         e.preventDefault();
         dragging = true; setTargetFromPointer(e);
       });
@@ -1460,6 +1671,21 @@
         });
         showFloatMsg('🌈 Pelangi Cantik! ✨');
       }
+    },
+    startTreasureHunt(){ return startHuntInternal(true); },
+    getTreasureState(){
+      return {
+        active: hunt.active,
+        step: hunt.step,
+        totalClues: hunt.points.length ? hunt.points.length - 1 : 3,
+        points: hunt.points,
+        aleX: ale.x, aleZ: ale.z,
+        worldR: WORLD_R,
+        pond: POND_POS,
+        swamp: SWAMP_POS,
+        roadZ: ROAD_Z,
+        portals: PORTALS
+      };
     },
     resize: handleResize,
     getCollected(){ return collectedCount; },

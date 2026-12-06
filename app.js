@@ -1320,6 +1320,42 @@ if(window.Adventure3D){
         addStar(1);tada();confetti();
         say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
       },
+      onTreasureStart:(firstPt)=>{
+        updMapBtn();
+        playRainbowFanfare();
+        openTreasureMap(true);
+        say(`Hore! Ale dapat peta harta karun! ${firstPt.hint}`);
+      },
+      onTreasureClue:(foundStep, totalClues, pt, nextPt)=>{
+        updMapBtn();
+        const entry=rnd(LETTER_BANK);
+        const [w,e]=rnd(entry[1]);
+        const colHex=color(LETTER_BANK.indexOf(entry));
+        addStar(2);confetti();tada();
+        const isLast=foundStep===totalClues;
+        const sp=say(
+          isLast
+            ? `Hebat! Petunjuk terakhir ketemu! Huruf ${NAMA[entry[0]]}, untuk ${w}! Sekarang kejar tanda silang X harta karun!`
+            : `Hore! Petunjuk ${foundStep} ketemu! Huruf ${NAMA[entry[0]]}, untuk ${w}! ${nextPt.hint}`
+        );
+        showAdvCartoonCard(
+          entry[0], w, e, colHex,
+          `🗺️ POS ${foundStep}/${totalClues}`,
+          isLast?'Kejar tanda ❌ Harta Karun!':'Ikuti garis merah lagi! 🔴',
+          sp
+        );
+      },
+      onTreasureWin:()=>{
+        updMapBtn();
+        addStar(5);confetti();tada();
+        playRainbowFanfare();
+        const entry=rnd(LETTER_BANK);
+        const [w,e]=rnd(entry[1]);
+        const colHex=color(LETTER_BANK.indexOf(entry));
+        const sp=say(`Horeee! Ale menemukan Harta Karun Emas! Dapat lima bintang! Huruf ${NAMA[entry[0]]}, untuk ${w}!`);
+        showAdvCartoonCard(entry[0], w, e, colHex, '+5 ⭐ HARTA KARUN!', 'Ale Penjelajah Hebat! 💎👑', sp);
+        triggerRainbowShow(false);
+      },
       onNearPortal:(p)=>{
         tone(784,0,.08,'triangle',.1);tone(1047,.07,.14,'triangle',.1);
         say(`Wah, ${p.title}! Ketuk Main Sekarang!`);
@@ -1538,6 +1574,171 @@ if(musOn)document.addEventListener('pointerdown',()=>{if(musOn)musStart();},{onc
   const close=document.getElementById('iosHintClose');
   if(close)close.onclick=()=>{el.hidden=true;try{localStorage.setItem('iosHintDismissed','1');}catch(e){}};
 })();
+
+/* ===== Peta Harta Karun Interaktif (Canvas Perkamen + Garis Merah Putus-Putus) ===== */
+let tMapRaf=0;
+function updMapBtn(){
+  const btn=document.getElementById('advMapBtn');
+  const lbl=document.getElementById('advMapLbl');
+  if(!btn||!lbl||!window.Adventure3D||!window.Adventure3D.getTreasureState)return;
+  const st=window.Adventure3D.getTreasureState();
+  btn.classList.toggle('active',!!st.active);
+  lbl.textContent=st.active?`Peta ${st.step}/${st.totalClues}`:'Harta Karun';
+}
+function drawTreasureMap(){
+  const modal=document.getElementById('tMapModal');
+  const cv=document.getElementById('tMapCanvas');
+  if(!modal||!modal.classList.contains('on')||!cv||!window.Adventure3D)return;
+  const st=window.Adventure3D.getTreasureState();
+  const ctx=cv.getContext('2d');
+  const S=cv.width, R=S*0.43, k=R/st.worldR, cx=S/2, cy=S/2;
+  const toXY=(wx,wz)=>[cx+wx*k, cy+wz*k];
+  const t=performance.now()*0.004;
+
+  // Lautan perkamen biru pastel
+  ctx.clearRect(0,0,S,S);
+  const og=ctx.createRadialGradient(cx,cy,R*0.6,cx,cy,S*0.65);
+  og.addColorStop(0,'#A8E6FF');og.addColorStop(1,'#6CC6F2');
+  ctx.fillStyle=og;ctx.fillRect(0,0,S,S);
+
+  // Ombak halus
+  ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=2;
+  for(let y=22;y<S;y+=44){
+    ctx.beginPath();ctx.arc(34+(y%30),y,10,0.2,Math.PI-0.2);ctx.stroke();
+    ctx.beginPath();ctx.arc(S-36-(y%24),y+14,10,0.2,Math.PI-0.2);ctx.stroke();
+  }
+
+  // Pantai pasir & pulau hijau hangat
+  ctx.beginPath();ctx.arc(cx,cy,R+7,0,Math.PI*2);ctx.fillStyle='#F5D88E';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle='#9BE38E';ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle='#C68B45';ctx.stroke();
+
+  // Jalan Raya & Zebra Cross
+  const [,ry]=toXY(0,st.roadZ);
+  ctx.fillStyle='#525A6E';ctx.fillRect(cx-25*k,ry-7,50*k,14);
+  ctx.fillStyle='#FFF';ctx.fillRect(cx-6,ry-7,12,14);
+
+  // Kolam Ikan & Rawa Buaya
+  const [px,py]=toXY(st.pond.x,st.pond.z);
+  ctx.beginPath();ctx.arc(px,py,st.pond.r*k,0,Math.PI*2);ctx.fillStyle='#4DA8FF';ctx.fill();
+  const [sx,sy]=toXY(st.swamp.x,st.swamp.z);
+  ctx.beginPath();ctx.arc(sx,sy,st.swamp.r*k,0,Math.PI*2);ctx.fillStyle='#3A7D56';ctx.fill();
+
+  // Ikon landmark pulau
+  ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🐟',px,py);
+  ctx.fillText('🐊',sx,sy);
+  const [zx,zy]=toXY(-9.5,-13.5);ctx.fillText('🐾',zx,zy);
+  const [rx,ry2]=toXY(0,-26);ctx.fillText('🌈',rx,ry2);
+  const [hx,hy]=toXY(-7.5,-6.5);ctx.fillText('🏠',hx,hy);
+
+  // Jalur Garis Merah Putus-Putus Beranimasi!
+  if(st.points&&st.points.length){
+    ctx.save();
+    ctx.strokeStyle='#FF2D2D';
+    ctx.lineWidth=5;
+    ctx.lineCap='round';
+    ctx.setLineDash([10,8]);
+    ctx.lineDashOffset=-t*14;
+    ctx.beginPath();
+    const [ax,ay]=toXY(st.aleX,st.aleZ);
+    ctx.moveTo(ax,ay);
+    for(let i=st.step;i<st.points.length;i++){
+      const [wx,wy]=toXY(st.points[i].x,st.points[i].z);
+      ctx.lineTo(wx,wy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Titik Pos Petunjuk (1, 2, 3) & Tanda Silang X Merah Besar!
+    st.points.forEach((pt,i)=>{
+      const [wx,wy]=toXY(pt.x,pt.z);
+      const isFinal=i===st.points.length-1;
+      const done=i<st.step;
+      const isCur=i===st.step;
+      const pulse=isCur?(1+Math.sin(t*2.4)*0.16):1;
+
+      if(isFinal){
+        ctx.save();ctx.translate(wx,wy);ctx.scale(pulse,pulse);
+        ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fillStyle='#FFF3C4';ctx.fill();
+        ctx.lineWidth=3;ctx.strokeStyle='#FF2D2D';ctx.stroke();
+        ctx.font='700 22px sans-serif';ctx.fillStyle='#FF2D2D';ctx.fillText('❌',0,1);
+        ctx.restore();
+      }else{
+        ctx.save();ctx.translate(wx,wy);ctx.scale(pulse,pulse);
+        ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);
+        ctx.fillStyle=done?'#4CC38A':(isCur?'#FF3B30':'#FF9F43');ctx.fill();
+        ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+        ctx.font='700 14px Fredoka,sans-serif';ctx.fillStyle='#fff';
+        ctx.fillText(done?'✓':String(i+1),0,1);
+        ctx.restore();
+      }
+    });
+  }
+
+  // Posisi Ale saat ini (berdenyut pink)
+  const [ax,ay]=toXY(st.aleX,st.aleZ);
+  ctx.beginPath();ctx.arc(ax,ay,12+Math.sin(t*2.5)*2,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,126,182,0.38)';ctx.fill();
+  ctx.beginPath();ctx.arc(ax,ay,9,0,Math.PI*2);ctx.fillStyle='#FF3D8B';ctx.fill();
+  ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+
+  tMapRaf=requestAnimationFrame(drawTreasureMap);
+}
+function openTreasureMap(fromStart=false){
+  if(!window.Adventure3D)return;
+  let st=window.Adventure3D.getTreasureState();
+  if(!st.active){
+    st=window.Adventure3D.startTreasureHunt();
+    if(!fromStart){
+      updMapBtn();
+      playRainbowFanfare();
+      say(`Hore! Ayo berburu harta karun! ${st.points[0].hint}`);
+    }
+  }
+  const curPt=st.points[st.step]||st.points[0];
+  document.getElementById('tMapSub').textContent=
+    st.step<st.totalClues
+      ? `Petunjuk ${st.step+1} dari ${st.totalClues} · Menuju ${curPt.place}`
+      : `Harta Karun di ${curPt.place}!`;
+  document.getElementById('tMapHint').textContent=`🔴 ${curPt.hint}`;
+  document.getElementById('tMapModal').classList.add('on');
+  cancelAnimationFrame(tMapRaf);
+  drawTreasureMap();
+}
+function closeTreasureMap(){
+  document.getElementById('tMapModal').classList.remove('on');
+  cancelAnimationFrame(tMapRaf);
+}
+document.getElementById('advMapBtn').onclick=(e)=>{e.stopPropagation();openTreasureMap(false);};
+document.getElementById('closeTMap').onclick=closeTreasureMap;
+document.getElementById('tMapGo').onclick=()=>{
+  closeTreasureMap();
+  tone(880,0,.08,'triangle',.12);
+};
+document.getElementById('tMapModal').onclick=(e)=>{if(e.target.id==='tMapModal')closeTreasureMap();};
+document.getElementById('tMapCanvas').onclick=(e)=>{
+  if(!window.Adventure3D)return;
+  const st=window.Adventure3D.getTreasureState();
+  if(!st.points||!st.points.length)return;
+  const cv=e.currentTarget, r=cv.getBoundingClientRect();
+  const mx=(e.clientX-r.left)*(cv.width/r.width), my=(e.clientY-r.top)*(cv.height/r.height);
+  const S=cv.width, R=S*0.43, k=R/st.worldR, cx=S/2, cy=S/2;
+  let best=null, bestD=38;
+  st.points.forEach((pt,i)=>{
+    const wx=cx+pt.x*k, wy=cy+pt.z*k;
+    const d=Math.hypot(mx-wx,my-wy);
+    if(d<bestD){bestD=d;best={pt,i};}
+  });
+  if(best){
+    tone(780+best.i*110,0,.1,'triangle',.12);
+    const isFinal=best.i===st.points.length-1;
+    const txt=isFinal?`Tanda silang X! Harta karun emas ada di ${best.pt.place}!`:`Pos ${best.i+1}: ${best.pt.hint}`;
+    document.getElementById('tMapHint').textContent=`${isFinal?'❌':'🔍'} ${txt}`;
+    say(txt);
+  }
+};
 
 /* ===== Spectacular Periodic Rainbow Show (favorit Ale!) ===== */
 let rbActive=false, rbHideT=null;
