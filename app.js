@@ -274,6 +274,7 @@ function triggerIconFx(word){
   const cls=t==='rain'?'fx-rain':['fly','fly2'].includes(t)?'fx-fly':['roll','spin','yoyo'].includes(t)?'fx-roll':['roar','thud'].includes(t)?'fx-roar':['swim'].includes(t)?'fx-swim':['love','shine','magic','music','hot'].includes(t)?'fx-beat':'fx-pop';
   e.className='emo';void e.offsetWidth;e.classList.add(cls);
   clearTimeout(e._fxT);e._fxT=setTimeout(()=>e.className='emo',820);
+  if(low==='pelangi')triggerRainbowShow(false);
   sfx(t);
   fx.innerHTML='';
   const syms=t==='rain'?['💧','💦','💧','💦','💧','💦']:t==='love'?['💖','💕','✨','💗','💖']:t==='music'?['🎵','🎶','✨','🎵','🎶']:t==='swim'?['🫧','💦','🫧','✨','💦']:t==='roar'?['💥','⚡','✨','💥']:['fly','fly2','drive'].includes(t)?['💨','✨','⭐','💫']:['✨','⭐','🌟','💫','🎉'];
@@ -1517,4 +1518,90 @@ if(musOn)document.addEventListener('pointerdown',()=>{if(musOn)musStart();},{onc
   el.hidden=false;
   const close=document.getElementById('iosHintClose');
   if(close)close.onclick=()=>{el.hidden=true;try{localStorage.setItem('iosHintDismissed','1');}catch(e){}};
+})();
+
+/* ===== Spectacular Periodic Rainbow Show (favorit Ale!) ===== */
+let rbActive=false, rbHideT=null;
+function playRainbowFanfare(){
+  const notes=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5];
+  notes.forEach((f,i)=>tone(f,i*.09,.24,'triangle',.13));
+  tone(1318.5,.76,.45,'sine',.11);
+  tone(1567.98,.84,.5,'sine',.11);
+}
+function triggerRainbowShow(withVoice=true){
+  const el=document.getElementById('rainbowShow');
+  if(!el||rbActive)return;
+  if(document.getElementById('rest')?.classList.contains('on'))return;
+  if(document.getElementById('setModal')?.classList.contains('on'))return;
+  if(document.getElementById('pinModal')?.classList.contains('on'))return;
+  rbActive=true;
+  clearTimeout(rbHideT);
+  const bands=[
+    ['#FF4D6D',200,18,0],
+    ['#FF9F43',182,18,.08],
+    ['#FFD93D',164,18,.16],
+    ['#4CC38A',146,18,.24],
+    ['#2EC4B6',128,18,.32],
+    ['#4D96FF',110,18,.40],
+    ['#9B72F2',92,18,.48]
+  ];
+  const paths=bands.map(([col,r,sw,dl])=>
+    `<path class="rbBand" d="M ${220-r},220 A ${r},${r} 0 0,1 ${220+r},220" stroke="${col}" stroke-width="${sw}" style="animation-delay:${dl}s,${1.4+dl}s"/>`
+  ).join('');
+  el.innerHTML=`
+    <div class="rbStage" id="rbStage">
+      <div class="rbSun">☀️</div>
+      <svg class="rbSvg" viewBox="0 0 440 236" aria-hidden="true">${paths}</svg>
+      <div class="rbCloud l">☁️</div>
+      <div class="rbCloud r">☁️</div>
+      <div class="rbBanner">🌈 Pelangi Cantik! ✨</div>
+    </div>`;
+  el.classList.add('on');
+  playRainbowFanfare();
+  if(advOpen&&window.Adventure3D&&window.Adventure3D.rainbowShow){
+    window.Adventure3D.rainbowShow();
+  }
+  const spSyms=['✨','⭐','🌟','🌈','🦋','💖','💫'];
+  for(let i=0;i<22;i++){
+    const s=document.createElement('i');
+    s.className='rbSpark';
+    s.textContent=spSyms[i%spSyms.length];
+    s.style.left=(4+Math.random()*92)+'vw';
+    s.style.setProperty('--dx',(Math.random()*90-45)+'px');
+    s.style.setProperty('--d',(2.8+Math.random()*1.8)+'s');
+    s.style.setProperty('--dl',(Math.random()*1.4)+'s');
+    el.appendChild(s);
+  }
+  let bonusGiven=false;
+  const st=document.getElementById('rbStage');
+  if(st)st.onclick=()=>{
+    playRainbowFanfare();
+    confetti();
+    if(!bonusGiven){
+      bonusGiven=true;
+      addStar(1);
+      const bn=st.querySelector('.rbBanner');
+      if(bn)bn.textContent='🌈 Hore! Bonus +1 ⭐';
+      say('Wah, pelangi cantik! Ale dapat bintang!');
+    }
+  };
+  if(withVoice&&speakingN===0&&!document.getElementById('party')?.classList.contains('on')){
+    say('Wah! Lihat, ada pelangi cantik di langit, Ale!');
+  }
+  rbHideT=setTimeout(()=>{
+    el.classList.remove('on');
+    el.innerHTML='';
+    rbActive=false;
+  },6400);
+}
+(function scheduleRainbowShows(){
+  // Kejutan pelangi pertama ~70 detik setelah main, lalu tiap 2,5 - 3,2 menit!
+  const nextDelay=(first)=>first?70000:(150000+Math.floor(Math.random()*42000));
+  function arm(first){
+    setTimeout(()=>{
+      if(!document.hidden&&!rbActive)triggerRainbowShow(true);
+      arm(false);
+    },nextDelay(first));
+  }
+  arm(true);
 })();

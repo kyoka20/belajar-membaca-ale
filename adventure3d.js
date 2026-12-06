@@ -35,6 +35,7 @@
   let active = false, rafId = 0, mode3D = false, zoomFar = false;
   let hooks = null;
   let stageEl = null, portalPop = null, miniCanvas = null, miniCtx = null;
+  let rainbowGroup = null, rainbowMats = [], rainbowShowT = 0, rainbowBurstCd = 0;
 
   const ale = {
     x: 0, z: 3, vx: 0, vz: 0, rot: 0, tx: null, tz: null,
@@ -403,15 +404,27 @@
     balloonGroup.position.set(-7, 0, -24);
     scene.add(balloonGroup);
 
-    // Giant Rainbow Arch
-    [0xFF6B6B, 0xFF9F43, 0xFFD93D, 0x4CC38A, 0x4D96FF, 0x9B72F2].forEach((col, i)=>{
-      const arc = new THREE.Mesh(
-        new THREE.TorusGeometry(6.8 - i*0.32, 0.18, 10, 32, Math.PI),
-        new THREE.MeshStandardMaterial({ color:col, roughness:0.4 })
-      );
-      arc.position.set(0, 0, -27.5);
-      scene.add(arc);
+    // Giant 7-Band Glowing Rainbow Arch + Fluffy Clouds
+    rainbowGroup = new THREE.Group();
+    rainbowMats = [];
+    [0xFF5252, 0xFF9F43, 0xFFD93D, 0x4CC38A, 0x2EC4B6, 0x4D96FF, 0x9B72F2].forEach((col, i)=>{
+      const mat = new THREE.MeshStandardMaterial({
+        color:col, emissive:col, emissiveIntensity:0.22, roughness:0.32
+      });
+      rainbowMats.push(mat);
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(7.2 - i*0.32, 0.2, 10, 40, Math.PI), mat);
+      rainbowGroup.add(arc);
     });
+    const rbCloudMat = new THREE.MeshStandardMaterial({ color:0xFFFFFF, emissive:0xFFF5D6, emissiveIntensity:0.15, roughness:0.8 });
+    [-7.0, 7.0].forEach(cx => {
+      [0, -0.7, 0.7].forEach((ox, idx) => {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(idx===0?1.35:0.95, 12, 10), rbCloudMat);
+        puff.position.set(cx + ox, idx===0?0.6:0.35, 0);
+        rainbowGroup.add(puff);
+      });
+    });
+    rainbowGroup.position.set(0, 0, -27.5);
+    scene.add(rainbowGroup);
 
     // Fluffy Trees & Giant Lollipop Candy Trees in West
     trees = [];
@@ -814,6 +827,29 @@
       if (foundPortal) { ale.jumpT = 0.7; ale.jumpH = 1.1; hooks.onNearPortal(foundPortal); }
     }
 
+    // Spectacular Rainbow Show 3D animation
+    if (rainbowShowT > 0) {
+      rainbowShowT = Math.max(0, rainbowShowT - dt);
+      if (rainbowGroup) {
+        const sc = 1 + Math.sin(Math.min(1, rainbowShowT / 6.5) * Math.PI) * 0.28;
+        rainbowGroup.scale.setScalar(sc);
+      }
+      rainbowMats.forEach((m, i) => {
+        m.emissiveIntensity = 0.55 + 0.5 * Math.sin(clockT * 8 - i * 0.55);
+      });
+      rainbowBurstCd -= dt;
+      if (rainbowBurstCd <= 0) {
+        rainbowBurstCd = 0.45;
+        const rbCols = ['#FF5252','#FF9F43','#FFD93D','#4CC38A','#4D96FF','#9B72F2','#FF7EB6'];
+        const col = rbCols[Math.floor(Math.random() * rbCols.length)];
+        spawnBurst3D(ale.x + (Math.random()-0.5)*7, ale.z + (Math.random()-0.5)*7, col);
+      }
+      if (rainbowShowT === 0) {
+        if (rainbowGroup) rainbowGroup.scale.setScalar(1);
+        rainbowMats.forEach(m => { m.emissiveIntensity = 0.22; });
+      }
+    }
+
     // Update 3D particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
@@ -1053,6 +1089,16 @@
       updatePortalUI(null);
     },
     toggleZoom(){ zoomFar = !zoomFar; return zoomFar; },
+    rainbowShow(){
+      rainbowShowT = 6.5; rainbowBurstCd = 0;
+      ale.jumpT = 1; ale.jumpH = 2.0; ale.spinT = 1.2;
+      if (mode3D) {
+        ['#FF5252','#FF9F43','#FFD93D','#4CC38A','#4D96FF','#9B72F2'].forEach((c, i) => {
+          spawnBurst3D(ale.x + Math.cos(i*1.05)*2.5, ale.z + Math.sin(i*1.05)*2.5, c);
+        });
+        showFloatMsg('🌈 Pelangi Cantik! ✨');
+      }
+    },
     resize: handleResize,
     getCollected(){ return collectedCount; },
     getMission(){ return missionL; }

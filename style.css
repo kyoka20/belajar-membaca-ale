@@ -747,6 +747,68 @@ body.kid .kidOff{display:block}
 @keyframes wig{50%{transform:rotate(3deg)}}
 .party .newm{background:#fff;border:4px solid #FFB347;border-radius:20px;padding:4px 16px;font-size:clamp(19px,5vw,26px);font-weight:700;color:var(--orange);margin-top:8px;animation:jelly .8s .5s both}
 
+/* Spectacular Periodic Rainbow Show (non-blocking & tappable!) */
+.rainbowShow{
+  position:fixed;inset:0;z-index:82;pointer-events:none;overflow:hidden;
+  display:none;align-items:flex-start;justify-content:center;
+  padding-top:max(54px,calc(env(safe-area-inset-top) + 36px));
+}
+.rainbowShow.on{display:flex}
+.rbStage{
+  position:relative;width:min(96vw,560px);pointer-events:auto;cursor:pointer;
+  animation:rbFloat 6.2s ease-in-out forwards;filter:drop-shadow(0 12px 26px rgba(255,140,200,.42));
+}
+.rbStage:active{transform:scale(.97)}
+.rbSvg{width:100%;height:auto;display:block;overflow:visible}
+.rbBand{
+  fill:none;stroke-linecap:round;stroke-dasharray:620;stroke-dashoffset:620;
+  animation:rbDraw 1.4s cubic-bezier(.22,.9,.32,1) forwards, rbShimmer 1.6s ease-in-out 1.4s infinite alternate;
+}
+.rbCloud{
+  position:absolute;bottom:-6px;font-size:clamp(46px,13vw,68px);line-height:1;
+  filter:drop-shadow(0 6px 10px rgba(46,42,74,.18));
+  animation:rbCloudPop .7s cubic-bezier(.25,1.5,.45,1) both, bob 2.2s ease-in-out .7s infinite;
+}
+.rbCloud.l{left:2%}
+.rbCloud.r{right:2%;animation-delay:.18s,.88s}
+.rbSun{
+  position:absolute;left:50%;top:-18px;transform:translateX(-50%);
+  font-size:clamp(42px,11vw,58px);line-height:1;
+  animation:rbSunPop .8s .35s cubic-bezier(.25,1.5,.45,1) both, spin3 8s linear 1.1s infinite;
+}
+.rbBanner{
+  position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+  background:linear-gradient(90deg,#FF6B6B,#FF9F43,#FFD93D,#4CC38A,#4D96FF,#9B72F2);
+  color:#fff;font-weight:700;font-size:clamp(16px,4.5vw,21px);padding:7px 18px;border-radius:999px;
+  border:3px solid #fff;box-shadow:0 6px 16px rgba(46,42,74,.22);white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+  animation:rbBannerPop .6s .75s cubic-bezier(.25,1.5,.45,1) both;
+}
+.rbSpark{
+  position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:83;
+  animation:rbFall var(--d,3.4s) linear var(--dl,0s) forwards;
+}
+@keyframes rbDraw{to{stroke-dashoffset:0}}
+@keyframes rbShimmer{
+  0%{filter:brightness(1) drop-shadow(0 0 4px rgba(255,255,255,.45))}
+  100%{filter:brightness(1.22) drop-shadow(0 0 14px rgba(255,245,160,.9))}
+}
+@keyframes rbFloat{
+  0%{opacity:0;transform:translateY(-22px) scale(.86)}
+  12%{opacity:1;transform:translateY(0) scale(1)}
+  84%{opacity:1;transform:translateY(4px) scale(1.02)}
+  100%{opacity:0;transform:translateY(-18px) scale(.94)}
+}
+@keyframes rbCloudPop{from{opacity:0;transform:scale(.3) translateY(18px)}to{opacity:1;transform:scale(1)}}
+@keyframes rbSunPop{from{opacity:0;transform:translateX(-50%) scale(.2)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes rbBannerPop{from{opacity:0;transform:translateX(-50%) scale(.5)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes rbFall{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.8)}
+  12%{opacity:1}
+  88%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,20px),88vh) rotate(360deg) scale(1.15)}
+}
+
 .iosHint{
   position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
   width:min(92vw,440px);background:#fff;color:var(--ink);border:2px solid var(--pink);
