@@ -1098,7 +1098,20 @@ function updAdvHeroStats(){
   if(advStar)advStar.textContent=`⭐ ${stars}`;
 }
 
-function openAdventure(speak=true){
+let wasAdvFull=false;
+function setAdvFullscreen(on){
+  const w=document.getElementById('advWrap');
+  const btn=document.getElementById('advFullBtn');
+  if(!w)return;
+  w.classList.toggle('full',!!on);
+  if(btn){
+    btn.innerHTML=on?ICON_FULL_BACK:ICON_FULL_ENTER;
+    btn.setAttribute('aria-label',on?'Kembali dari layar penuh':'Layar penuh 3D');
+    btn.setAttribute('title',on?'Kembali dari layar penuh':'Layar penuh 3D');
+  }
+  setTimeout(()=>window.Adventure3D&&window.Adventure3D.resize(),60);
+}
+function openAdventure(speak=true, restoreFull=false){
   advOpen=true;fromAdv=false;locked=false;
   const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
   stopSpeak();
@@ -1109,15 +1122,18 @@ function openAdventure(speak=true){
   document.querySelector('.gCatRow')?.classList.remove('hide');
   document.getElementById('gmenu')?.classList.remove('hide');
   document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
+  if(restoreFull)setAdvFullscreen(true);
   window.Adventure3D&&window.Adventure3D.start();
   if(speak){
     const m=window.Adventure3D?window.Adventure3D.getMission():'A';
     say(`Ayo berpetualang, Ale! Cari huruf ${NAMA[m]}!`);
   }
-  document.getElementById('advWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(!restoreFull)document.getElementById('advWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function openMiniGame(mId, launchedFromAdv=false, portalTitle=''){
+  const w=document.getElementById('advWrap');
+  wasAdvFull=launchedFromAdv&&!!(w&&w.classList.contains('full'));
   advOpen=false;fromAdv=launchedFromAdv;locked=false;
   exitAdvFullscreen();
   clearTimeout(advCardTimer);advCardLocked=false;
@@ -1125,7 +1141,7 @@ function openMiniGame(mId, launchedFromAdv=false, portalTitle=''){
   const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
   stopSpeak();
   window.Adventure3D&&window.Adventure3D.stop();
-  document.getElementById('advWrap').classList.remove('on');
+  w.classList.remove('on');
   document.getElementById('qBox').classList.remove('hide');
   const bar=document.getElementById('backAdvBar');
   bar.classList.toggle('on',launchedFromAdv);
@@ -1141,8 +1157,8 @@ function openMiniGame(mId, launchedFromAdv=false, portalTitle=''){
   requestAnimationFrame(()=>targetScroll.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
-document.getElementById('advHeroStart').onclick=()=>openAdventure(true);
-document.getElementById('backAdvBtn').onclick=()=>openAdventure(true);
+document.getElementById('advHeroStart').onclick=()=>openAdventure(true,false);
+document.getElementById('backAdvBtn').onclick=()=>openAdventure(true,wasAdvFull);
 document.getElementById('advRepeatMission').onclick=()=>{
   const m=window.Adventure3D?window.Adventure3D.getMission():'A';
   say(`Ayo cari huruf ${NAMA[m]} di pulau!`);
@@ -1205,21 +1221,21 @@ function showAdvCartoonCard(L, word, emo, colHex, bonusTxt, praiseTxt, speechPro
   advCardTimer=setTimeout(finishCard,5200);
 }
 
+const ICON_ZOOM_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
+const ICON_ZOOM_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
 document.getElementById('advZoomBtn').onclick=()=>{
   if(!window.Adventure3D)return;
   const isFar=window.Adventure3D.toggleZoom();
-  document.getElementById('advZoomBtn').textContent=isFar?'🔍 Dekat':'🔍 Luas';
+  const zb=document.getElementById('advZoomBtn');
+  zb.innerHTML=isFar?ICON_ZOOM_IN:ICON_ZOOM_OUT;
+  zb.setAttribute('aria-label',isFar?'Kamera dekat':'Kamera luas');
   tone(780,0,.06,'sine',.08);
 };
 const ICON_FULL_ENTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
-const ICON_FULL_EXIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+const ICON_FULL_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
 document.getElementById('advFullBtn').onclick=()=>{
   const w=document.getElementById('advWrap');
-  const full=w.classList.toggle('full');
-  const btn=document.getElementById('advFullBtn');
-  btn.innerHTML=full?ICON_FULL_EXIT:ICON_FULL_ENTER;
-  btn.setAttribute('aria-label',full?'Keluar layar penuh':'Layar penuh 3D');
-  setTimeout(()=>window.Adventure3D&&window.Adventure3D.resize(),60);
+  setAdvFullscreen(!w.classList.contains('full'));
 };
 document.getElementById('advJumpGames').onclick=()=>{
   const el=document.querySelector('.gCatRow');
