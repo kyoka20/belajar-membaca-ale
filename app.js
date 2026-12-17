@@ -928,10 +928,10 @@ function makeQ(){
   if(mode==='astronot'){
     const letters=[...new Set(pool().map(l=>l[0]))];const L=pickL(letters);
     const others=letters.filter(x=>x!==L);const item=rnd(itemsOf(L));
-    return {L,astro:true,need:4,others,planetIdx:astroPlanetIdx,item,cls:'astro',
+    return {L,astro:true,waves:3,perWave:4,others,planetIdx:astroPlanetIdx,item,cls:'astro',
       ask:'Astronot Ale! Cari bintang huruf…',target:L,
-      speak:`Astronot Ale! Ayo terbang ambil bintang huruf ${NAMA[L]}!`,opts:[],ans:L,
-      win:`Hore! Roket Astronot Ale meluncur! Itu huruf ${NAMA[L]}, untuk ${item.w}!`,obj:{e:item.e,w:item.w}};
+      speak:`Astronot Ale! Ayo terbang bebas di galaksi! Cari bintang huruf ${NAMA[L]}!`,opts:[],ans:L,
+      win:`Hore! Roket Astronot Ale meluncur! Ale pintar sekali!`,obj:{e:item.e,w:item.w}};
   }
   if(mode==='suku'){
     const s=draw('syl',stars<15?ALLSYL.filter(x=>EASYC.includes(x[0])):ALLSYL),c=s[0],v=s[1];
@@ -985,12 +985,22 @@ function newQ(){
   if(Q.astro&&window.AstronotGame){
     const q=Q;
     window.AstronotGame.start(o,q,{
-      aleImg,say,nama:L=>NAMA[L]||L,
-      onWin:async(anyMiss,nextPlanet)=>{
+      aleImg,say,addStar,record,nama:L=>NAMA[L]||L,
+      nextLetter:prevL=>{
+        const letters=[...new Set(pool().map(l=>l[0]))];
+        const L=pickL(letters,[prevL])||prevL;
+        return {L,others:letters.filter(x=>x!==L)};
+      },
+      onExit:()=>{
+        if(fromAdv){openAdventure(true,wasAdvFull);return;}
+        document.getElementById('qBox')?.classList.add('hide');
+        document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
+      },
+      onWin:async(winL,anyMiss,nextPlanet)=>{
         if(Q!==q||advOpen)return;
         astroPlanetIdx=nextPlanet;
-        record(q.L,!anyMiss);
-        await celebrate(q.ans,q.win,q.obj,'ROKET MELUNCUR! 🚀',false);
+        const winItem=rnd(itemsOf(winL))||q.item;
+        await celebrate(winL,`Hore! Roket Astronot Ale meluncur! Huruf ${NAMA[winL]}, untuk ${winItem.w}!`,{e:winItem.e,w:winItem.w},'ROKET MELUNCUR! 🚀',false);
         if(Q===q&&!advOpen)newQ();
       }
     });
