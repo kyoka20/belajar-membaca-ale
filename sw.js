@@ -1,10 +1,11 @@
-const CACHE_NAME = 'ale-membaca-v13';
+const CACHE_NAME = 'ale-membaca-v14';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './adventure3d.js',
+  './astronot.js',
   './three.min.js',
   './manifest.json',
   './icons/icon-192.png',

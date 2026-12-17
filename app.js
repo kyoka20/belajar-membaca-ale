@@ -744,7 +744,7 @@ const ITEMS=[
 ];
 const itemsOf=L=>ITEMS.filter(i=>i.L===L);
 let AR=null;
-function arenaStop(){if(AR){AR.done=true;cancelAnimationFrame(AR.raf);AR=null;}const a=document.getElementById('arena');if(a){a.innerHTML='';a.className='arena';}}
+function arenaStop(){if(window.AstronotGame)window.AstronotGame.stop();if(AR){AR.done=true;cancelAnimationFrame(AR.raf);AR=null;}const a=document.getElementById('arena');if(a){a.innerHTML='';a.className='arena';}}
 function arenaStart(q){
   arenaStop();
   const el=document.getElementById('arena');el.className='arena on '+(q.arena==='fish'?'sea':q.arena==='bub'?'bubl':q.arena==='nyam'?'room':'');
@@ -925,6 +925,14 @@ function makeQ(){
   if(mode==='jejak'){
     return makeTraceQ();
   }
+  if(mode==='astronot'){
+    const letters=[...new Set(pool().map(l=>l[0]))];const L=pickL(letters);
+    const others=letters.filter(x=>x!==L);const item=rnd(itemsOf(L));
+    return {L,astro:true,need:4,others,planetIdx:astroPlanetIdx,item,cls:'astro',
+      ask:'Astronot Ale! Cari bintang huruf…',target:L,
+      speak:`Astronot Ale! Ayo terbang ambil bintang huruf ${NAMA[L]}!`,opts:[],ans:L,
+      win:`Hore! Roket Astronot Ale meluncur! Itu huruf ${NAMA[L]}, untuk ${item.w}!`,obj:{e:item.e,w:item.w}};
+  }
   if(mode==='suku'){
     const s=draw('syl',stars<15?ALLSYL.filter(x=>EASYC.includes(x[0])):ALLSYL),c=s[0],v=s[1];
     const set=new Set([s,c+rnd(VLOW.filter(x=>x!==v)),rnd(SYLC.filter(x=>x!==c))+v]);
@@ -952,15 +960,16 @@ function makeQ(){
 }
 async function speakEja(w){const sy=sylsOf(w);for(const s of sy)await say(s,{rate:.72,queue:true});await say(w[0],{queue:true});}
 
-function pickMix(){const base=['huruf','memori','gambar','gelembung','ikan','nyamuk','kado','jejak'];
+function pickMix(){const base=['astronot','huruf','memori','gambar','gelembung','ikan','nyamuk','kado','jejak'];
   const adv=['balon','suku','sukugambar','susun','baca'];const n=ORDER.filter(L=>lv(L)===2).length;
   const list=n>=8?base.concat(adv):base;let x;do{x=rnd(list)}while(x===mode&&list.length>1);return x;}
 
+let astroPlanetIdx=0;
 function newQ(){
   if(mix)mode=pickMix();
   locked=false;arenaStop();stopTraceLoop();Q=makeQ();
   const qb=document.getElementById('qBox');
-  if(qb)qb.classList.toggle('traceMode',!!Q.trace);
+  if(qb){qb.classList.toggle('traceMode',!!Q.trace);qb.classList.toggle('astroMode',!!Q.astro);}
   document.getElementById('fb').textContent='';
   document.getElementById('ask').textContent=Q.ask;
   const tg=document.getElementById('target');tg.innerHTML=Q.target;tg.style.animation='none';tg.offsetHeight;tg.style.animation='jelly .6s';
@@ -973,6 +982,21 @@ function newQ(){
       b.innerHTML=`<span class="card"><span class="bk">⭐</span><span class="fr">${c.face}</span></span>`;
       b.onclick=()=>memoTap(b,c);o.appendChild(b);});askQ();return;}
   if(Q.trace){buildTrace(o);say(Q.speak);return;}
+  if(Q.astro&&window.AstronotGame){
+    const q=Q;
+    window.AstronotGame.start(o,q,{
+      aleImg,say,nama:L=>NAMA[L]||L,
+      onWin:async(anyMiss,nextPlanet)=>{
+        if(Q!==q||advOpen)return;
+        astroPlanetIdx=nextPlanet;
+        record(q.L,!anyMiss);
+        await celebrate(q.ans,q.win,q.obj,'ROKET MELUNCUR! 🚀',false);
+        if(Q===q&&!advOpen)newQ();
+      }
+    });
+    say(q.speak);
+    return;
+  }
   Q.opts.forEach((x,i)=>{const b=document.createElement('button');b.style.background=color(i*3+1);b.innerHTML=x.label;
     if(x.ok)b.dataset.ok='1';b.dataset.lab=x.label;
     b.classList.add('in');b.style.animationDelay=(i*.08)+'s';
