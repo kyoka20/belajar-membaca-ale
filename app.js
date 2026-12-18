@@ -106,7 +106,7 @@ function pickVoice(){
   let saved='';try{saved=localStorage.getItem('voice')||''}catch(e){}
   voice=VOICES.find(v=>saved&&(v.voiceURI===saved||v.name===saved))||VOICES[0]||null;
   const b=document.getElementById('voiceBtn');
-  if(b)b.textContent=IS_IOS?'🗣️ Suara: Google ID':`🗣️ Suara: ${voice?shortV(voice):'Google ID'}${VOICES.length>1?' ↻':''}`;
+  if(b)b.textContent=(navigator.onLine!==false)?'🗣️ Suara: Google ID':`🗣️ Suara: ${voice?shortV(voice):'Google ID'}${VOICES.length>1?' ↻':''}`;
 }
 const shortV=v=>v.name.replace(/microsoft|google|online|\(natural\)|bahasa|indonesian?|\(indonesia\)/gi,'').replace(/[-–]\s*$/,'').trim()||v.name;
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
@@ -164,40 +164,47 @@ function playGoogleTTS(text,opts={}){
 }
 function say(text,opts={}){
   return new Promise(res=>{
-    // Native Android APK TextToSpeech bridge (jaminan suara robotic Indonesia di WebView!)
-    if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){
-      try{
-        speakingN++;
-        window.AndroidTTS.speak(String(text), Number(opts.rate||0.85), 1.15, !opts.queue);
-        const dur=Math.max(900,Math.min(3400,String(text).length*78));
-        setTimeout(()=>{speakingN=Math.max(0,speakingN-1);res();},dur);
-        return;
-      }catch(e){}
-    }
-    // Di iPhone atau saat perangkat belum punya suara Indonesia, pakai suara Google Translate TTS!
-    const useGoogle=(IS_IOS||!voice)&&(navigator.onLine!==false);
-    const fallbackSpeech=()=>{
+    const fallbackNative=()=>{
+      // Fallback 1: Native Android APK TextToSpeech bridge (saat offline di APK)
+      if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){
+        try{
+          speakingN++;
+          window.AndroidTTS.speak(String(text), Number(opts.rate||0.85), 1.15, !opts.queue);
+          const dur=Math.max(900,Math.min(3400,String(text).length*78));
+          setTimeout(()=>{speakingN=Math.max(0,speakingN-1);res();},dur);
+          return;
+        }catch(e){}
+      }
+      // Fallback 2: Web SpeechSynthesis (dengan jeda kecil setelah cancel agar tidak bisu di Android Chrome)
       if(!('speechSynthesis' in window)){if(!toastShown){toastShown=true;toast('Perangkat ini belum mendukung suara 😊');}return res();}
       try{
         if(!voice)pickVoice();
-        const u=new SpeechSynthesisUtterance(text);
-        u.lang='id-ID'; if(voice)u.voice=voice;
-        u.rate=opts.rate||0.82; u.pitch=1.15;
-        window._lastUtt=u;
-        let fin=false;const end=()=>{if(fin)return;fin=true;speakingN=Math.max(0,speakingN-1);res();};
-        u.onend=end; u.onerror=end;
-        if(!opts.queue&&(speechSynthesis.speaking||speechSynthesis.pending)) speechSynthesis.cancel();
-        if(speechSynthesis.paused) speechSynthesis.resume();
-        speakingN++;
-        speechSynthesis.speak(u);
-        setTimeout(end,Math.max(3500,text.length*110));
+        const doSpeak=()=>{
+          const u=new SpeechSynthesisUtterance(text);
+          u.lang='id-ID'; if(voice)u.voice=voice;
+          u.rate=opts.rate||0.82; u.pitch=1.15;
+          window._lastUtt=u;
+          let fin=false;const end=()=>{if(fin)return;fin=true;speakingN=Math.max(0,speakingN-1);res();};
+          u.onend=end; u.onerror=end;
+          if(speechSynthesis.paused) speechSynthesis.resume();
+          speakingN++;
+          speechSynthesis.speak(u);
+          setTimeout(end,Math.max(3500,text.length*110));
+        };
+        if(!opts.queue&&(speechSynthesis.speaking||speechSynthesis.pending)){
+          speechSynthesis.cancel();
+          setTimeout(doSpeak,45);
+        }else{
+          doSpeak();
+        }
       }catch(e){res();}
     };
-    if(useGoogle){
-      playGoogleTTS(text,opts).then(ok=>{if(ok)res(); else fallbackSpeech();});
+    // Prioritaskan suara Google Translate ID ("suara cewek robot" kesukaan Ale) di SEMUA perangkat (Android, iPhone, PC) saat online!
+    if(navigator.onLine!==false){
+      playGoogleTTS(text,opts).then(ok=>{if(ok)res(); else fallbackNative();});
       return;
     }
-    fallbackSpeech();
+    fallbackNative();
   });
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
