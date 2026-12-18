@@ -1665,6 +1665,18 @@
       }
     },
     startTreasureHunt(notify=true){ return startHuntInternal(notify); },
+    guideToTreasure(){
+      if (!hunt.active || !hunt.points.length) startHuntInternal(false);
+      const pt = hunt.points[hunt.step] || hunt.points[0];
+      if (!pt) return;
+      // Arahkan Ale langsung berjalan ke arah petunjuk berikutnya!
+      const dx = pt.x - ale.x, dz = pt.z - ale.z, d = Math.hypot(dx, dz) || 1;
+      const stepDist = Math.min(d, 10);
+      ale.tx = ale.x + (dx / d) * stepDist;
+      ale.tz = ale.z + (dz / d) * stepDist;
+      ale.jumpT = 0.6; ale.jumpH = 1.2;
+      if (mode3D) spawnBurst3D(ale.x, ale.z, '#FFD93D');
+    },
     getTreasureState(){
       return {
         active: hunt.active,

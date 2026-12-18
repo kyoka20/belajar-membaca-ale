@@ -276,22 +276,20 @@
   <span>📲 Simpan ke Layar Utama: ketuk <b>Bagikan (⬆️)</b> → <b>Tambahkan ke Layar Utama</b></span>
   <button type="button" id="iosHintClose" aria-label="Tutup">✕</button>
 </div>
-<!-- PETA HARTA KARUN INTERAKTIF -->
+<!-- PETA HARTA KARUN INTERAKTIF (Visual & Fun untuk Balita) -->
 <div class="modal tMapModal" id="tMapModal">
   <div class="tMapCard">
     <div class="tMapHead">
-      <div>
-        <h3>🗺️ Peta Harta Karun Ale</h3>
-        <div class="tMapSub" id="tMapSub">Ikuti garis merah putus-putus sampai tanda ❌!</div>
+      <div class="tMapDots" id="tMapDots">
+        <span class="tmDot">1</span><span class="tmDot">2</span><span class="tmDot">3</span><span class="tmDot chest">💎</span>
       </div>
       <button class="closeBtn" id="closeTMap" aria-label="Tutup">✕</button>
     </div>
     <div class="tMapCanvasWrap">
-      <canvas id="tMapCanvas" width="340" height="340"></canvas>
-      <div class="tMapComp">🧭</div>
+      <canvas id="tMapCanvas" width="360" height="360"></canvas>
+      <button type="button" class="tMapComp" id="tMapComp" aria-label="Putar Kompas">🧭</button>
     </div>
-    <div class="tMapHint" id="tMapHint">Ketuk titik di peta untuk dengar petunjuk 👆</div>
-    <button class="btn ok tMapGo" id="tMapGo" type="button">🧭 AYO IKUTI GARIS MERAH!</button>
+    <button class="btn ok tMapGo" id="tMapGo" type="button">🏃‍♂️ AYO JALAN! 💎</button>
   </div>
 </div>
 

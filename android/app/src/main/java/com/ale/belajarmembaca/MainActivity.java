@@ -101,12 +101,10 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
         webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
 
-        if (isOnline()) {
-            webView.loadUrl(LIVE_URL);
-        } else {
-            fellBackOffline = true;
-            webView.loadUrl(OFFLINE_URL);
-        }
+        // Selalu muat aset lokal di dalam APK agar 100% bisa dimainkan TANPA internet (instan, anti layar putih)!
+        // Saat tablet tersambung internet, suara Google Translate ID tetap otomatis berjalan di dalam WebView.
+        fellBackOffline = true;
+        webView.loadUrl(OFFLINE_URL);
     }
 
     @Override
