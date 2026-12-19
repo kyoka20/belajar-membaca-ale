@@ -1851,8 +1851,18 @@ document.getElementById('advJumpGames').onclick=()=>{
 };
 
 /* ===== Nano Banana Pastel Event Illustration Popup & Cozy House Interior ===== */
-const EV_GLOBAL_CD=9000;
-const EV_KEY_CD={car:14000,croc:14000,zoo:40000,swim:35000,zebra:28000};
+const EV_GLOBAL_CD=4500;
+const EV_KEY_CD={car:12000,moto:12000,croc:14000,zoo:45000,swim:35000,zebra:28000,rainbow:25000,trampoline:30000,cicak:28000};
+const ZOO_ANIMAL_EV={
+  elephant:{img:'images/events/ev_zoo_elephant.jpg', badge:'🐘 Gajah · Huruf G!',   btn:'💦 Seru!'},
+  giraffe: {img:'images/events/ev_zoo_giraffe.jpg',  badge:'🦒 Jerapah · Huruf J!', btn:'🌿 Lucu!'},
+  lion:    {img:'images/events/ev_zoo_lion.jpg',     badge:'🦁 Singa · Huruf S!',   btn:'✨ Gagah!'},
+  panda:   {img:'images/events/ev_zoo_panda.jpg',    badge:'🐼 Panda · Huruf P!',   btn:'🎋 Gemes!'},
+  zebra:   {img:'images/events/ev_zoo_zebra.jpg',    badge:'🦓 Zebra · Huruf Z!',   btn:'⭐ Keren!'},
+  monkey:  {img:'images/events/ev_zoo_monkey.jpg',   badge:'🐒 Monyet · Huruf M!',  btn:'🍌 Hihi!'},
+  penguin: {img:'images/events/ev_zoo_penguin.jpg',  badge:'🐧 Penguin · Huruf P!', btn:'❄️ Segar!'},
+  flamingo:{img:'images/events/ev_zoo_flamingo.jpg', badge:'🦩 Flamingo · Huruf F!',btn:'🌸 Cantik!'}
+};
 let evLastGlobalAt=0;
 const evLastKeyAt={};
 let evCloseTimer=null, evFallbackTimer=null, evSlideTimer=null, evToyTimer=null, evSeq=0;
@@ -2146,7 +2156,16 @@ if(window.Adventure3D){
       },
       onBounceToy:()=>{
         tone(380,0,.08,'sine',.14);tone(640,.06,.12,'sine',.14);tone(960,.12,.18,'triangle',.12);
-        say('Boing! Hore, lompat tinggi!');
+        if(!showEventPopup({
+          key:'trampoline',
+          badge:'🍄 Boing! Lompat Tinggi!',
+          badgeCls:'zoo',
+          img:'images/events/ev_trampoline.jpg',
+          btnText:'✨ Wihii!',
+          speak:'Boing! Hore, Ale lompat tinggi di jamur trampolin!'
+        })){
+          say('Boing! Hore, lompat tinggi!');
+        }
       },
       onOpenChest:()=>{
         const entry=rnd(LETTER_BANK);
@@ -2158,6 +2177,34 @@ if(window.Adventure3D){
       },
       onGreetAnimal:(def)=>{
         tone(660,0,.09,'triangle',.12);tone(880,.08,.12,'triangle',.12);
+        const zEv=def&&def.inZoo?ZOO_ANIMAL_EV[def.kind]:null;
+        if(zEv){
+          if(!showEventPopup({
+            key:'zoo_'+def.kind,
+            cd:24000,
+            badge:zEv.badge,
+            badgeCls:'zoo',
+            img:zEv.img,
+            btnText:zEv.btn,
+            speak:def.say
+          })){
+            say(def.say);
+          }
+          return;
+        }
+        if(def&&def.kind==='cicak'){
+          if(!showEventPopup({
+            key:'cicak',
+            badge:'🦎 Cicak di Dinding!',
+            badgeCls:'zoo',
+            img:'images/events/ev_cicak.jpg',
+            btnText:'🦎 Hihi!',
+            speak:def.say
+          })){
+            say(def.say);
+          }
+          return;
+        }
         say(def.say);
       },
       onPondSplash:()=>{
@@ -2185,17 +2232,24 @@ if(window.Adventure3D){
         }
       },
       onRoadWarn:(kind)=>{
+        const isMoto=kind==='moto';
         if(showEventPopup({
-          key:'car',
-          badge:'🚗 Awas Mobil!',
+          key:isMoto?'moto':'car',
+          badge:isMoto?'🏍️ Awas Motor Ngebut!':'🚗 Awas Mobil Bahaya!',
           badgeCls:'warn',
-          img:'images/events/ev_car.jpg',
-          btnText:'👍 Oke!',
-          speak:'Tin-tin! Awas mobil! Lewat zebra cross ya!'
+          img:isMoto?'images/events/ev_moto.jpg':'images/events/ev_car.jpg',
+          btnText:'⚠️ Hati-hati!',
+          speak:isMoto
+            ?'Tin-tin! Awas motor ngebut, bahaya! Jangan main di jalan raya, lewat zebra cross ya!'
+            :'Tin-tin! Awas mobil besar, bahaya! Jangan main di jalan raya, lewat zebra cross ya!'
         })){
-          // Klakson lucu tin-tin!
-          tone(520,0,.13,'sawtooth',.11);tone(640,0,.13,'sawtooth',.09);
-          tone(520,.18,.15,'sawtooth',.11);tone(640,.18,.15,'sawtooth',.09);
+          if(isMoto){
+            tone(760,0,.09,'sawtooth',.11);tone(920,0,.09,'sawtooth',.09);
+            tone(760,.13,.11,'sawtooth',.11);tone(920,.13,.11,'sawtooth',.09);
+          }else{
+            tone(420,0,.15,'sawtooth',.12);tone(530,0,.15,'sawtooth',.10);
+            tone(420,.20,.18,'sawtooth',.12);tone(530,.20,.18,'sawtooth',.10);
+          }
         }
       },
       onRainStart:()=>{
@@ -2255,6 +2309,20 @@ if(window.Adventure3D){
           speak:'Wah, Kebun Binatang Ale! Banyak hewan lucu!'
         })){
           sfx('magic');
+        }
+      },
+      onRainbowVisit:()=>{
+        addStar(1);confetti();playRainbowFanfare();
+        if(!showEventPopup({
+          key:'rainbow',
+          badge:'🌈 Pelangi Cantik! +1 ⭐',
+          badgeCls:'gold',
+          img:'images/events/ev_rainbow.jpg',
+          btnText:'✨ Ajaib!',
+          btnCls:'gold',
+          speak:'Wah, pelangi cantik warna-warni! Ale dapat bintang!'
+        })){
+          say('Wah, pelangi cantik warna-warni! Ale dapat bintang!');
         }
       },
       onZebraSafe:()=>{
@@ -3000,9 +3068,20 @@ function triggerRainbowShow(withVoice=true){
     if(!bonusGiven){
       bonusGiven=true;
       addStar(1);
-      const bn=st.querySelector('.rbBanner');
-      if(bn)bn.textContent='🌈 Hore! Bonus +1 ⭐';
-      say('Wah, pelangi cantik! Ale dapat bintang!');
+      clearTimeout(rbHideT);
+      el.classList.remove('on');
+      el.innerHTML='';
+      rbActive=false;
+      showEventPopup({
+        key:'rainbow_tap',
+        priority:true,
+        badge:'🌈 Pelangi Cantik! +1 ⭐',
+        badgeCls:'gold',
+        img:'images/events/ev_rainbow.jpg',
+        btnText:'✨ Hore!',
+        btnCls:'gold',
+        speak:'Wah, pelangi cantik! Ale dapat bintang!'
+      });
     }
   };
   if(withVoice&&speakingN===0&&!document.getElementById('party')?.classList.contains('on')){

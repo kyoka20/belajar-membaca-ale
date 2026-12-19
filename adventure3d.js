@@ -130,7 +130,7 @@
   let portalMeshes = [], butterflies = [], trees = [], clouds = [];
   let animals = [], chests = [], trampMeshes = [], particles = [], shockwaves = [], dustPuffs = [];
   let pondFishes = [], crocs = [], vehicles = [];
-  let pondSplashCd = 0, swampWarnCd = 0, roadWarnCd = 0, zebraRewardCd = 0, globalAnimalSayCd = 0;
+  let pondSplashCd = 0, swampWarnCd = 0, roadWarnCd = 0, zebraRewardCd = 0, rainbowVisitCd = 0, globalAnimalSayCd = 0;
   let lastRoadSide = 0;
 
   // Treasure Hunt 3D state
@@ -2023,6 +2023,20 @@
         spawnBurst3D(ale.x, ale.z);
         showFloatMsg('🦁 Selamat datang di Taman Zoo! 🐘');
         hooks.onEnterZoo && hooks.onEnterZoo();
+      }
+    }
+
+    // Interactive Giant Rainbow Arch (0, -48.5)
+    if (rainbowVisitCd > 0) rainbowVisitCd -= dt;
+    if (!blocked && !uiBusy && rainbowVisitCd <= 0) {
+      if (Math.abs(ale.x) < 8.0 && Math.abs(ale.z - (-48.5)) < 4.5) {
+        rainbowVisitCd = 26.0;
+        rainbowShowT = 6.5;
+        rainbowBurstCd = 0;
+        ale.jumpT = 1; ale.jumpH = 1.6; ale.spinT = 1;
+        spawnBurst3D(ale.x, ale.z);
+        showFloatMsg('🌈 Pelangi Ajaib! +1 ⭐');
+        hooks.onRainbowVisit && hooks.onRainbowVisit();
       }
     }
 

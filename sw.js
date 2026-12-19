@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v22';
+const CACHE_NAME = 'ale-membaca-v23';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   './icons/apple-touch-icon.png',
   './images/ale.jpg',
   './images/events/ev_car.jpg',
+  './images/events/ev_moto.jpg',
   './images/events/ev_croc.jpg',
   './images/events/ev_rain.jpg',
   './images/events/ev_soaked.jpg',
@@ -21,11 +22,22 @@ const STATIC_ASSETS = [
   './images/events/ev_home_hug.jpg',
   './images/events/ev_swim.jpg',
   './images/events/ev_zebra.jpg',
+  './images/events/ev_rainbow.jpg',
+  './images/events/ev_trampoline.jpg',
+  './images/events/ev_cicak.jpg',
   './images/events/ev_rocket_1.jpg',
   './images/events/ev_rocket_2.jpg',
   './images/events/ev_rocket_3.jpg',
   './images/events/ev_treasure.jpg',
-  './images/events/ev_zoo.jpg'
+  './images/events/ev_zoo.jpg',
+  './images/events/ev_zoo_elephant.jpg',
+  './images/events/ev_zoo_giraffe.jpg',
+  './images/events/ev_zoo_lion.jpg',
+  './images/events/ev_zoo_panda.jpg',
+  './images/events/ev_zoo_zebra.jpg',
+  './images/events/ev_zoo_monkey.jpg',
+  './images/events/ev_zoo_penguin.jpg',
+  './images/events/ev_zoo_flamingo.jpg'
 ];
 
 self.addEventListener('install', (e) => {
