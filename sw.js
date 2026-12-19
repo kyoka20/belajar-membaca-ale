@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v17';
+const CACHE_NAME = 'ale-membaca-v18';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,13 @@ const STATIC_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './images/ale.jpg'
+  './images/ale.jpg',
+  './images/events/ev_car.jpg',
+  './images/events/ev_croc.jpg',
+  './images/events/ev_rain.jpg',
+  './images/events/ev_home.jpg',
+  './images/events/ev_treasure.jpg',
+  './images/events/ev_zoo.jpg'
 ];
 
 self.addEventListener('install', (e) => {

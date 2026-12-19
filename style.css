@@ -267,19 +267,24 @@ section.on{display:block}
   color:#4A2E14;text-align:center;animation:jelly .38s;
 }
 .tMapHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.tMapDots{display:flex;align-items:center;gap:8px}
+.tMapDots{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.tmArr{font-size:13px;font-weight:800;color:#B87333;opacity:.75;line-height:1}
 .tmDot{
-  width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-  font-size:18px;font-weight:800;background:#F3D28B;color:#7C5328;border:3px solid #fff;
-  box-shadow:0 3px 0 rgba(124,83,40,.22);
+  width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:800;background:#F3D28B;color:#7C5328;border:2.5px solid #fff;
+  box-shadow:0 3px 0 rgba(124,83,40,.22);opacity:.72;transition:transform .2s,opacity .2s;
 }
-.tmDot.done{background:#4CC38A;color:#fff}
-.tmDot.cur{background:#FF3B30;color:#fff;transform:scale(1.12);animation:apPulse 1.2s ease-in-out infinite}
-.tmDot.chest{background:#FFE27A;font-size:21px}
+.tmDot.ale{background:#FFE0EE;opacity:1}
+.tmDot.done{background:#4CC38A;color:#fff;opacity:1}
+.tmDot.cur{background:#FF3B30;color:#fff;opacity:1;transform:scale(1.12);animation:apPulse 1.2s ease-in-out infinite}
+.tmDot.chest{
+  background:linear-gradient(180deg,#FFF099,#FFD23F);font-size:20px;opacity:1;
+  box-shadow:0 3px 0 rgba(184,115,51,.35),0 0 12px rgba(255,210,63,.85);
+}
 .tMapCanvasWrap{
   position:relative;border-radius:20px;overflow:hidden;border:3px solid #C68B45;
   background:#8AD9FF;box-shadow:inset 0 4px 12px rgba(74,46,20,.18);
-  margin:4px auto 10px;width:min(100%,350px);aspect-ratio:1;
+  margin:4px auto 12px;width:min(100%,350px);aspect-ratio:1;
 }
 #tMapCanvas{width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
 .tMapComp{
@@ -295,11 +300,82 @@ section.on{display:block}
   border-radius:14px;padding:7px 10px;margin-bottom:10px;
 }
 .tMapGo{
-  width:100%;min-height:54px;font-size:20px;border-radius:18px;
+  width:100%;min-height:56px;font-size:21px;border-radius:20px;
   background:linear-gradient(180deg,#5CE09B 0%,#34B878 100%);
-  box-shadow:0 6px 0 #238756;
+  box-shadow:0 6px 0 #238756,0 0 0 0 rgba(92,224,155,.55);
+  animation:tMapGoHalo 1.6s ease-in-out infinite;
 }
-.tMapGo:active{transform:translateY(4px);box-shadow:0 2px 0 #238756}
+@keyframes tMapGoHalo{
+  0%,100%{transform:scale(1);box-shadow:0 6px 0 #238756,0 0 0 0 rgba(92,224,155,.58)}
+  50%{transform:scale(1.025);box-shadow:0 6px 0 #238756,0 0 0 11px rgba(92,224,155,0)}
+}
+.tMapGo:active{animation:none;transform:translateY(4px);box-shadow:0 2px 0 #238756}
+
+/* Nano Banana Pastel Event Illustration Popup & Cozy House Interior */
+.advEventModal{z-index:86;padding:14px}
+.advEventCard{
+  width:min(92vw,376px);max-height:92dvh;overflow-y:auto;
+  padding:5px;border-radius:30px;
+  background:linear-gradient(135deg,#FFB8D9 0%,#FFE599 35%,#A8F0DC 70%,#B8D8FF 100%);
+  box-shadow:0 20px 48px rgba(46,42,74,.34);
+  animation:evCardPop .36s cubic-bezier(.25,1.45,.45,1);
+}
+@keyframes evCardPop{
+  0%{opacity:0;transform:scale(.76) translateY(14px)}
+  100%{opacity:1;transform:none}
+}
+.advEventInner{
+  background:linear-gradient(180deg,#FFFDF7 0%,#FFF6E8 100%);
+  border-radius:25px;padding:14px 14px 15px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+}
+.evBadge{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 18px;border-radius:999px;font-size:20px;font-weight:700;line-height:1.15;
+  color:#fff;background:linear-gradient(135deg,#FF7EB6,#FF9F43);
+  box-shadow:0 4px 0 rgba(46,42,74,.14);max-width:100%;
+}
+.evBadge.warn{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
+.evBadge.rain{background:linear-gradient(135deg,#4D96FF,#2EC4B6)}
+.evBadge.home{background:linear-gradient(135deg,#FF7EB6,#9B72F2)}
+.evBadge.zoo{background:linear-gradient(135deg,#4CC38A,#2EC4B6)}
+.evBadge.gold{background:linear-gradient(135deg,#FFB800,#FF8C00)}
+.evImgWrap{
+  position:relative;width:100%;max-width:320px;aspect-ratio:1;
+  border-radius:22px;overflow:hidden;border:4px solid #fff;
+  box-shadow:0 10px 24px rgba(46,42,74,.16);background:#FFF3DC;
+}
+.evImg{width:100%;height:100%;object-fit:cover;display:block}
+.evFxLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.evFloatEmo{
+  position:absolute;bottom:14%;font-size:38px;line-height:1;
+  filter:drop-shadow(0 4px 6px rgba(46,42,74,.2));
+  animation:evFloatUp 1.15s ease-out forwards;
+}
+@keyframes evFloatUp{
+  0%{opacity:0;transform:translate(-50%,0) scale(.5)}
+  20%{opacity:1;transform:translate(-50%,-18px) scale(1.15)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-155px) scale(1.3) rotate(var(--r,0deg))}
+}
+.evToyRow{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;
+}
+.evToyBtn{
+  font-family:inherit;border:3px solid #FFE2A8;border-radius:18px;
+  background:linear-gradient(180deg,#FFFFFF,#FFF5DE);color:var(--ink);
+  font-size:19px;font-weight:700;padding:11px 10px;cursor:pointer;
+  box-shadow:0 5px 0 rgba(184,115,51,.22);transition:transform .1s,box-shadow .1s;
+}
+.evToyBtn:active{transform:translateY(3px) scale(.96);box-shadow:0 2px 0 rgba(184,115,51,.22)}
+.evBtn{
+  width:100%;min-height:54px;border:0;border-radius:20px;cursor:pointer;
+  font-family:inherit;font-size:20px;font-weight:700;color:#fff;
+  background:linear-gradient(180deg,#5CE09B 0%,#34B878 100%);
+  box-shadow:0 6px 0 #238756;transition:transform .1s,box-shadow .1s;
+}
+.evBtn.blue{background:linear-gradient(180deg,#64B0FF 0%,#3B82F6 100%);box-shadow:0 6px 0 #2563EB}
+.evBtn.gold{background:linear-gradient(180deg,#FFD93D 0%,#FF9F43 100%);color:var(--ink);box-shadow:0 6px 0 #D97706}
+.evBtn:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(46,42,74,.25)}
 .advChip{
   background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;
   font-size:15px;font-weight:700;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.1);

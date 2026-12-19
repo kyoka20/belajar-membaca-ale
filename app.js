@@ -238,6 +238,7 @@ function exitAdvFullscreen(){
 }
 function switchTab(id){
   exitAdvFullscreen();
+  if(typeof closeEventPopup==='function')closeEventPopup();
   const pt=document.getElementById('party');if(pt)pt.classList.remove('on');
   stopSpeak();
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===id));
@@ -1833,6 +1834,169 @@ document.getElementById('advJumpGames').onclick=()=>{
   if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 };
 
+/* ===== Nano Banana Pastel Event Illustration Popup & Cozy House Interior ===== */
+const EV_GLOBAL_CD=9000;
+const EV_KEY_CD={car:14000,croc:14000,zoo:40000};
+let evLastGlobalAt=0;
+const evLastKeyAt={};
+let evCloseTimer=null, evFallbackTimer=null, evSeq=0;
+
+function isEventPopOpen(){
+  const el=document.getElementById('advEventPop');
+  return !!(el&&el.classList.contains('on'));
+}
+function closeEventPopup(){
+  const el=document.getElementById('advEventPop');
+  clearTimeout(evCloseTimer);clearTimeout(evFallbackTimer);
+  evCloseTimer=null;evFallbackTimer=null;
+  if(el){el.classList.remove('on');el.innerHTML='';}
+}
+function spawnEvFloat(layer,emo,count=3){
+  if(!layer)return;
+  for(let i=0;i<count;i++){
+    const sp=document.createElement('span');
+    sp.className='evFloatEmo';
+    sp.textContent=emo;
+    sp.style.left=(28+Math.random()*44)+'%';
+    sp.style.setProperty('--dx',(Math.random()*64-32)+'px');
+    sp.style.setProperty('--r',(Math.random()*40-20)+'deg');
+    sp.style.animationDelay=(i*0.09)+'s';
+    layer.appendChild(sp);
+    setTimeout(()=>sp.remove(),1300);
+  }
+}
+function showEventPopup(cfg){
+  const el=document.getElementById('advEventPop');
+  if(!el)return false;
+  const now=Date.now();
+  const isPriority=!!cfg.priority;
+  const key=cfg.key||'ev';
+  if(!isPriority){
+    if(isEventPopOpen())return false;
+    if(now-evLastGlobalAt<EV_GLOBAL_CD)return false;
+    const kCd=EV_KEY_CD[key]||0;
+    if(kCd&&now-(evLastKeyAt[key]||0)<kCd)return false;
+    evLastGlobalAt=now;
+    evLastKeyAt[key]=now;
+  }
+  closeEventPopup();
+  const seq=++evSeq;
+  const lockUntil=Date.now()+1100;
+  const badgeCls=cfg.badgeCls?' '+cfg.badgeCls:'';
+  const btnCls=cfg.btnCls?' '+cfg.btnCls:'';
+  const toyHtml=cfg.toys&&cfg.toys.length
+    ?`<div class="evToyRow">${cfg.toys.map((t,i)=>`<button type="button" class="evToyBtn" data-ti="${i}">${t.label}</button>`).join('')}</div>`
+    :'';
+  el.innerHTML=`
+    <div class="advEventCard">
+      <div class="advEventInner">
+        <div class="evBadge${badgeCls}">${cfg.badge||''}</div>
+        <div class="evImgWrap">
+          <img class="evImg" src="${cfg.img}" alt="">
+          <div class="evFxLayer" id="evFxLayer"></div>
+        </div>
+        ${toyHtml}
+        <button type="button" class="evBtn${btnCls}" id="evActBtn">${cfg.btnText||'👍 Oke!'}</button>
+      </div>
+    </div>`;
+  el.classList.add('on');
+
+  const fxLayer=el.querySelector('#evFxLayer');
+  if(cfg.toys&&cfg.toys.length){
+    el.querySelectorAll('.evToyBtn').forEach(b=>{
+      b.onclick=(e)=>{
+        e.stopPropagation();
+        const t=cfg.toys[+b.dataset.ti];
+        if(t&&t.onTap)t.onTap(fxLayer);
+      };
+    });
+  }
+
+  let done=false;
+  const finish=(fromBtn=false)=>{
+    if(done||seq!==evSeq)return;
+    done=true;
+    closeEventPopup();
+    if(fromBtn&&typeof cfg.onAction==='function')cfg.onAction();
+    else if(!fromBtn&&typeof cfg.onClose==='function')cfg.onClose();
+  };
+
+  const actBtn=el.querySelector('#evActBtn');
+  if(actBtn){
+    actBtn.onclick=(e)=>{
+      e.stopPropagation();
+      if(!cfg.noLock&&Date.now()<lockUntil)return;
+      finish(true);
+    };
+  }
+  el.onclick=(e)=>{
+    if(e.target!==el)return;
+    if(cfg.backdropClose===false)return;
+    if(Date.now()<lockUntil)return;
+    finish(false);
+  };
+
+  const sp=cfg.speak?say(cfg.speak):cfg.speakPromise;
+  if(cfg.autoClose!==false){
+    const autoAfter=Math.max(1100,cfg.autoDelay||1100);
+    if(sp&&typeof sp.then==='function'){
+      Promise.all([sp,wait(1300)]).then(()=>{
+        if(seq!==evSeq||done)return;
+        evCloseTimer=setTimeout(()=>finish(false),autoAfter);
+      });
+    }else{
+      evCloseTimer=setTimeout(()=>finish(false),3600);
+    }
+    evFallbackTimer=setTimeout(()=>finish(false),8500);
+  }
+  return true;
+}
+
+function openCozyHouseModal(isRaining){
+  if(isRaining){
+    addStar(2);confetti();tada();
+  }else{
+    tone(659,0,.11,'triangle',.12);tone(880,.09,.16,'triangle',.12);
+  }
+  let lastToySay=0;
+  showEventPopup({
+    key:'home',
+    priority:true,
+    autoClose:false,
+    backdropClose:false,
+    noLock:true,
+    badge:isRaining?'🏠 Aman di Rumah! +2 ⭐':'🏠 Rumah Ale!',
+    badgeCls:'home',
+    img:'images/events/ev_home.jpg',
+    speak:isRaining?'Hore! Ale aman berteduh di rumah!':'Wah, rumah Ale nyaman sekali!',
+    toys:[
+      {
+        label:'🥛 Susu',
+        onTap:(fx)=>{
+          sfx('drink');
+          spawnEvFloat(fx,'💖',4);
+          const now=Date.now();
+          if(now-lastToySay>1500){lastToySay=now;say('Nyam nyam, susu hangat!');}
+        }
+      },
+      {
+        label:'🧸 Peluk',
+        onTap:(fx)=>{
+          tone(659,0,.11,'sine',.12);tone(880,.09,.15,'sine',.12);tone(1047,.18,.22,'sine',.1);
+          spawnEvFloat(fx,'✨',4);
+          const now=Date.now();
+          if(now-lastToySay>1500){lastToySay=now;say('Peluk boneka lucu!');}
+        }
+      }
+    ],
+    btnText:'🚪 Keluar Rumah',
+    onAction:()=>{
+      tone(784,0,.08,'triangle',.11);tone(1047,.07,.14,'triangle',.1);
+      if(window.Adventure3D&&window.Adventure3D.exitHouse)window.Adventure3D.exitHouse();
+    }
+  });
+}
+
 if(window.Adventure3D){
   window.Adventure3D.init(
     document.getElementById('advStage'),
@@ -1860,7 +2024,7 @@ if(window.Adventure3D){
       onMissionChange:(L)=>{
         document.getElementById('advQuest').innerHTML=`🎯 Cari huruf <b style="color:var(--red);font-size:20px">${L}</b>`;
       },
-      isPickupLocked:()=>advCardLocked||Date.now()<advUnlockAt,
+      isPickupLocked:()=>advCardLocked||Date.now()<advUnlockAt||isEventPopOpen(),
       onCollectLetter:(o,isMission,cnt)=>{
         record(o.L,true);
         addStar(isMission?2:1);
@@ -1896,15 +2060,66 @@ if(window.Adventure3D){
         say('Byur! Lihat Ale, ikan-ikan senang melompat di kolam!');
       },
       onSwampWarn:()=>{
-        boing();
-        say('Eits! Hati-hati, Ale! Di rawa ada buaya, jangan terlalu dekat ya!');
+        if(showEventPopup({
+          key:'croc',
+          badge:'🐊 Awas Buaya!',
+          badgeCls:'warn',
+          img:'images/events/ev_croc.jpg',
+          btnText:'👍 Oke!',
+          speak:'Eits! Ada buaya! Jangan dekat-dekat ya!'
+        })){
+          boing();
+        }
       },
       onRoadWarn:(kind)=>{
-        // Klakson lucu tin-tin!
-        tone(520,0,.13,'sawtooth',.11);tone(640,0,.13,'sawtooth',.09);
-        tone(520,.18,.15,'sawtooth',.11);tone(640,.18,.15,'sawtooth',.09);
-        const nama=kind==='moto'?'motor':'mobil';
-        say(`Tin-tin! Hati-hati ada ${nama} lewat, Ale! Tengok kanan kiri dan lewat zebra cross ya!`);
+        if(showEventPopup({
+          key:'car',
+          badge:'🚗 Awas Mobil!',
+          badgeCls:'warn',
+          img:'images/events/ev_car.jpg',
+          btnText:'👍 Oke!',
+          speak:'Tin-tin! Awas mobil! Lewat zebra cross ya!'
+        })){
+          // Klakson lucu tin-tin!
+          tone(520,0,.13,'sawtooth',.11);tone(640,0,.13,'sawtooth',.09);
+          tone(520,.18,.15,'sawtooth',.11);tone(640,.18,.15,'sawtooth',.09);
+        }
+      },
+      onRainStart:()=>{
+        if(showEventPopup({
+          key:'rain',
+          badge:'🌧️ Hujan! Ke Rumah!',
+          badgeCls:'rain',
+          img:'images/events/ev_rain.jpg',
+          btnText:'🏠 Lari ke Rumah!',
+          btnCls:'blue',
+          speak:'Hujan turun! Ayo berteduh ke rumah Ale!',
+          onAction:()=>{
+            if(window.Adventure3D&&window.Adventure3D.walkToHouse)window.Adventure3D.walkToHouse();
+          }
+        })){
+          sfx('rain');
+        }
+      },
+      onRainEnd:(sheltered)=>{
+        if(!sheltered){
+          say('Hujan sudah reda! Matahari muncul lagi!');
+        }
+      },
+      onEnterHouse:(info)=>{
+        openCozyHouseModal(!!(info&&info.isRaining));
+      },
+      onEnterZoo:()=>{
+        if(showEventPopup({
+          key:'zoo',
+          badge:'🦁 Kebun Binatang!',
+          badgeCls:'zoo',
+          img:'images/events/ev_zoo.jpg',
+          btnText:'🐾 Seru!',
+          speak:'Wah, Kebun Binatang Ale! Banyak hewan lucu!'
+        })){
+          sfx('magic');
+        }
       },
       onZebraSafe:()=>{
         addStar(1);tada();confetti();
@@ -1925,13 +2140,13 @@ if(window.Adventure3D){
         const isLast=foundStep===totalClues;
         const sp=say(
           isLast
-            ? `Hebat! Petunjuk terakhir ketemu! Huruf ${NAMA[entry[0]]}, untuk ${w}! Sekarang kejar tanda silang X harta karun!`
+            ? `Hebat! Petunjuk terakhir ketemu! Huruf ${NAMA[entry[0]]}, untuk ${w}! Sekarang kejar harta karun emas!`
             : `Hore! Petunjuk ${foundStep} ketemu! Huruf ${NAMA[entry[0]]}, untuk ${w}! ${nextPt.hint}`
         );
         showAdvCartoonCard(
           entry[0], w, e, colHex,
-          `🗺️ POS ${foundStep}/${totalClues}`,
-          isLast?'Kejar tanda ❌ Harta Karun!':'Ikuti garis merah lagi! 🔴',
+          `💎 POS ${foundStep}/${totalClues}`,
+          isLast?'Kejar Harta Karun 💎!':'Ikuti garis merah lagi! 🔴',
           sp
         );
       },
@@ -1939,12 +2154,17 @@ if(window.Adventure3D){
         updMapBtn();
         addStar(5);confetti();tada();
         playRainbowFanfare();
-        const entry=rnd(LETTER_BANK);
-        const [w,e]=rnd(entry[1]);
-        const colHex=color(LETTER_BANK.indexOf(entry));
-        const sp=say(`Horeee! Ale menemukan Harta Karun Emas! Dapat lima bintang! Huruf ${NAMA[entry[0]]}, untuk ${w}!`);
-        showAdvCartoonCard(entry[0], w, e, colHex, '+5 ⭐ HARTA KARUN!', 'Ale Penjelajah Hebat! 💎👑', sp);
         triggerRainbowShow(false);
+        showEventPopup({
+          key:'treasure',
+          priority:true,
+          badge:'💎 +5 ⭐ Harta Karun!',
+          badgeCls:'gold',
+          img:'images/events/ev_treasure.jpg',
+          btnText:'🎉 Hore!',
+          btnCls:'gold',
+          speak:'Horeee! Dapat Harta Karun Emas!'
+        });
       },
       onNearPortal:(p)=>{
         tone(784,0,.08,'triangle',.1);tone(1047,.07,.14,'triangle',.1);
@@ -2002,6 +2222,7 @@ function fmtRemain(ms){
 }
 function showRest(){
   arenaStop();
+  if(typeof closeEventPopup==='function')closeEventPopup();
   window.Adventure3D&&window.Adventure3D.stop();
   try{speechSynthesis.cancel()}catch(e){}
   document.getElementById('restImg').src=aleImg();
@@ -2166,28 +2387,34 @@ if(musOn)document.addEventListener('pointerdown',()=>{if(musOn)musStart();},{onc
 })();
 
 /* ===== Peta Harta Karun Interaktif (Visual, Hidup & Super Fun tanpa banyak tulisan!) ===== */
-let tMapRaf=0, tMapFx=[], tMapPops=[], tMapBounces={}, tMapAleImg=null;
+let tMapRaf=0, tMapFx=[], tMapPops=[], tMapBounces={}, tMapAleImg=null, tMapLastSay=0;
 (function(){const im=new Image();im.onload=()=>{tMapAleImg=im;};im.src='images/ale.jpg';})();
 
+function tMapSay(txt){
+  const now=Date.now();
+  if(now-tMapLastSay<2000)return;
+  tMapLastSay=now;
+  say(txt);
+}
 function updMapBtn(){
   const btn=document.getElementById('advMapBtn');
   const lbl=document.getElementById('advMapLbl');
   if(!btn||!lbl||!window.Adventure3D||!window.Adventure3D.getTreasureState)return;
   const st=window.Adventure3D.getTreasureState();
   btn.classList.toggle('active',!!st.active);
-  lbl.textContent=st.active?`🗺️ ${st.step}/${st.totalClues}`:'Harta Karun';
+  lbl.textContent=st.active?`${st.step}/${st.totalClues}`:'Harta Karun';
 }
 function updTMapDots(st){
   const wrap=document.getElementById('tMapDots');
   if(!wrap||!st)return;
-  const n=st.totalClues||3;
-  let html='';
+  const n=st.totalClues||2;
+  let html=`<span class="tmDot ale">👧</span>`;
   for(let i=0;i<n;i++){
     const cls=i<st.step?'tmDot done':(i===st.step?'tmDot cur':'tmDot');
-    html+=`<span class="${cls}">${i<st.step?'⭐':(i+1)}</span>`;
+    html+=`<span class="tmArr">➜</span><span class="${cls}">⭐</span>`;
   }
   const cCls=st.step>=n?'tmDot chest cur':'tmDot chest';
-  html+=`<span class="${cCls}">💎</span>`;
+  html+=`<span class="tmArr">➜</span><span class="${cCls}">💎</span>`;
   wrap.innerHTML=html;
 }
 function tMapBurst(x,y,cols,count=12){
@@ -2230,10 +2457,32 @@ function drawTreasureMap(){
   ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle='#8CE37D';ctx.fill();
   ctx.lineWidth=3.5;ctx.strokeStyle='#C68B45';ctx.stroke();
 
-  // Jalan Raya & Zebra Cross
+  // Kebun Binatang (pastel fenced patch at st.zoo)
+  const zoo=st.zoo||{x:-9.5,z:-13.5,r:4.8};
+  const [zx,zy]=toXY(zoo.x,zoo.z);
+  const zr=Math.max(20,(zoo.r||4.8)*k);
+  ctx.save();
+  ctx.beginPath();ctx.arc(zx,zy,zr,0,Math.PI*2);
+  ctx.fillStyle='#EAF9C8';ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle='#C68B45';ctx.setLineDash([6,4]);ctx.stroke();
+  ctx.setLineDash([]);ctx.restore();
+
+  // Rumah Ale (pastel yard at st.house)
+  const house=st.house||{x:-7.5,z:-6.5};
+  const [hx,hy]=toXY(house.x,house.z);
+  ctx.save();
+  ctx.beginPath();ctx.arc(hx,hy,16,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,232,216,0.92)';ctx.fill();
+  ctx.lineWidth=2.2;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.restore();
+
+  // Jalan Raya & Zebra Cross bergaris jelas
   const [,ry]=toXY(0,st.roadZ);
-  ctx.fillStyle='#525A6E';ctx.fillRect(cx-25*k,ry-7,50*k,14);
-  ctx.fillStyle='#FFF';ctx.fillRect(cx-6,ry-7,12,14);
+  ctx.fillStyle='#525A6E';ctx.fillRect(cx-25*k,ry-8,50*k,16);
+  ctx.fillStyle='#FFF';
+  for(let syOff=-6;syOff<=4;syOff+=4){
+    ctx.fillRect(cx-8,ry+syOff,16,2.3);
+  }
 
   // Kolam Ikan & Rawa Buaya
   const [px,py]=toXY(st.pond.x,st.pond.z);
@@ -2243,11 +2492,11 @@ function drawTreasureMap(){
 
   // Landmark interaktif (memantul besar saat diketuk!)
   const landmarks=[
-    {id:'fish', x:px, y:py, emo:'🐟'},
-    {id:'croc', x:sx, y:sy, emo:'🐊'},
-    {id:'zoo',  x:toXY(-9.5,-13.5)[0], y:toXY(-9.5,-13.5)[1], emo:'🦁'},
-    {id:'rain', x:toXY(0,-26)[0],      y:toXY(0,-26)[1],      emo:'🌈'},
-    {id:'home', x:toXY(-7.5,-6.5)[0],  y:toXY(-7.5,-6.5)[1],  emo:'🏠'}
+    {id:'fish',  x:px, y:py, emo:'🐟', sz:22},
+    {id:'croc',  x:sx, y:sy, emo:'🐊', sz:22},
+    {id:'zoo',   x:zx, y:zy, emo:'🦁', sz:24},
+    {id:'home',  x:hx, y:hy, emo:'🏠', sz:23},
+    {id:'zebra', x:cx, y:ry, emo:'🦓', sz:18}
   ];
   ctx.textAlign='center';ctx.textBaseline='middle';
   landmarks.forEach(lm=>{
@@ -2255,25 +2504,72 @@ function drawTreasureMap(){
     if(b>0)tMapBounces[lm.id]=Math.max(0,b-dt*2.4);
     const sc=1+Math.sin(b*Math.PI)*0.55;
     ctx.save();ctx.translate(lm.x,lm.y);ctx.scale(sc,sc);
-    ctx.font='24px sans-serif';ctx.fillText(lm.emo,0,0);
+    ctx.font=`${lm.sz}px sans-serif`;ctx.fillText(lm.emo,0,0);
     ctx.restore();
   });
 
-  // Jalur Garis Merah Putus-Putus Beranimasi!
+  // Jalur Garis Merah Putus-Putus Beranimasi + Sparkle Runner menuju Peti Harta Karun!
   if(st.points&&st.points.length){
+    const [ax,ay]=toXY(st.aleX,st.aleZ);
+    const trail=[[ax,ay]];
+    for(let i=st.step;i<st.points.length;i++){
+      trail.push(toXY(st.points[i].x,st.points[i].z));
+    }
+
     ctx.save();
-    ctx.strokeStyle='#FF2D2D';ctx.lineWidth=5.5;ctx.lineCap='round';
+    ctx.strokeStyle='#FF2D2D';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.setLineDash([11,9]);ctx.lineDashOffset=-t*16;
     ctx.beginPath();
-    const [ax,ay]=toXY(st.aleX,st.aleZ);
-    ctx.moveTo(ax,ay);
-    for(let i=st.step;i<st.points.length;i++){
-      const [wx,wy]=toXY(st.points[i].x,st.points[i].z);
-      ctx.lineTo(wx,wy);
-    }
+    ctx.moveTo(trail[0][0],trail[0][1]);
+    for(let i=1;i<trail.length;i++)ctx.lineTo(trail[i][0],trail[i][1]);
     ctx.stroke();ctx.setLineDash([]);ctx.restore();
 
-    // Titik Pos & Harta Karun X!
+    // Animated glowing star/sparkle runner smoothly gliding along the red trail
+    if(trail.length>=2){
+      const segLens=[];
+      let totalLen=0;
+      for(let i=0;i<trail.length-1;i++){
+        const d=Math.hypot(trail[i+1][0]-trail[i][0],trail[i+1][1]-trail[i][1]);
+        segLens.push(d);totalLen+=d;
+      }
+      if(totalLen>8){
+        const ptAt=(dist)=>{
+          let rem=Math.max(0,Math.min(totalLen,dist));
+          for(let i=0;i<segLens.length;i++){
+            const l=segLens[i];
+            if(rem<=l||i===segLens.length-1){
+              const f=l>0?rem/l:0;
+              return [trail[i][0]+(trail[i+1][0]-trail[i][0])*f, trail[i][1]+(trail[i+1][1]-trail[i][1])*f];
+            }
+            rem-=l;
+          }
+          return trail[trail.length-1];
+        };
+        const phase=(now*0.00038)%1;
+        // Soft trailing sparkle dots
+        for(let kIdx=3;kIdx>=1;kIdx--){
+          const tp=(phase-kIdx*0.032+1)%1;
+          const [tx,ty]=ptAt(tp*totalLen);
+          ctx.save();
+          ctx.globalAlpha=0.22*(4-kIdx);
+          ctx.fillStyle='#FFE066';
+          ctx.beginPath();ctx.arc(tx,ty,5-kIdx*0.8,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+        const [rx,ry2]=ptAt(phase*totalLen);
+        ctx.save();
+        const rg=ctx.createRadialGradient(rx,ry2,2,rx,ry2,15);
+        rg.addColorStop(0,'rgba(255,245,157,0.98)');
+        rg.addColorStop(0.55,'rgba(255,210,63,0.6)');
+        rg.addColorStop(1,'rgba(255,210,63,0)');
+        ctx.fillStyle=rg;
+        ctx.beginPath();ctx.arc(rx,ry2,15,0,Math.PI*2);ctx.fill();
+        ctx.font='18px sans-serif';ctx.fillText('✨',rx,ry2);
+        ctx.restore();
+      }
+    }
+
+    // Titik Pos & Peti Harta Karun Emas (SELALU terlihat bersinar sejak langkah 0!)
     st.points.forEach((pt,i)=>{
       const [wx,wy]=toXY(pt.x,pt.z);
       const isFinal=i===st.points.length-1;
@@ -2281,21 +2577,35 @@ function drawTreasureMap(){
       const isCur=i===st.step;
       const b=tMapBounces['pt'+i]||0;
       if(b>0)tMapBounces['pt'+i]=Math.max(0,b-dt*2.4);
-      const pulse=(isCur?(1+Math.sin(t*2.8)*0.18):1)+Math.sin(b*Math.PI)*0.4;
 
-      ctx.save();ctx.translate(wx,wy);ctx.scale(pulse,pulse);
       if(isFinal){
-        ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fillStyle='#FFF3C4';ctx.fill();
-        ctx.lineWidth=3.5;ctx.strokeStyle='#FF2D2D';ctx.stroke();
-        ctx.font='24px sans-serif';ctx.fillText(isCur?'💎':'❌',0,1);
+        const glowPulse=1+Math.sin(t*2.4)*0.12+Math.sin(b*Math.PI)*0.38+(isCur?Math.sin(t*3.2)*0.08:0);
+        ctx.save();ctx.translate(wx,wy);ctx.scale(glowPulse,glowPulse);
+        // Unmistakable golden radial glow halo
+        const gg=ctx.createRadialGradient(0,0,10,0,0,34);
+        gg.addColorStop(0,'rgba(255,230,90,0.92)');
+        gg.addColorStop(0.6,'rgba(255,184,0,0.45)');
+        gg.addColorStop(1,'rgba(255,184,0,0)');
+        ctx.fillStyle=gg;
+        ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();
+        // Golden medallion disc
+        ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);
+        ctx.fillStyle='#FFE066';ctx.fill();
+        ctx.lineWidth=3.5;ctx.strokeStyle='#FF9F1C';ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,18.5,0,Math.PI*2);
+        ctx.lineWidth=2;ctx.strokeStyle='#FFF8D6';ctx.stroke();
+        ctx.font='25px sans-serif';ctx.fillText('💎',0,1);
+        ctx.restore();
       }else{
-        ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);
+        const pulse=(isCur?(1+Math.sin(t*2.8)*0.18):1)+Math.sin(b*Math.PI)*0.4;
+        ctx.save();ctx.translate(wx,wy);ctx.scale(pulse,pulse);
+        ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);
         ctx.fillStyle=done?'#4CC38A':(isCur?'#FF3B30':'#FF9F43');ctx.fill();
         ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
-        ctx.font='700 16px Fredoka,sans-serif';ctx.fillStyle='#fff';
-        ctx.fillText(done?'⭐':String(i+1),0,1);
+        ctx.font='16px sans-serif';ctx.fillStyle='#fff';
+        ctx.fillText('⭐',0,1);
+        ctx.restore();
       }
-      ctx.restore();
     });
   }
 
@@ -2359,7 +2669,7 @@ document.getElementById('tMapGo').onclick=()=>{
   closeTreasureMap();
   tone(880,0,.09,'triangle',.14);tone(1175,.08,.14,'triangle',.12);
   if(window.Adventure3D&&window.Adventure3D.guideToTreasure)window.Adventure3D.guideToTreasure();
-  say('Ayo jalan! Ikuti garis merah!');
+  say('Ayo kejar harta karun! Ikuti garis merah!');
 };
 document.getElementById('tMapComp').onclick=(e)=>{
   e.stopPropagation();
@@ -2385,11 +2695,11 @@ document.getElementById('tMapCanvas').addEventListener('pointerdown',(e)=>{
     tMapBurst(ax,ay,['#FF7EB6','#FFD93D','#fff'],14);
     tMapPop(ax,ay-18,'💖');
     tone(880,0,.09,'triangle',.13);tone(1319,.08,.14,'triangle',.12);
-    say('Halo Ale! Ayo cari harta karun!');
+    tMapSay('Halo Ale! Ayo cari harta karun!');
     return;
   }
 
-  // 2. Ketuk titik petunjuk atau harta karun X!
+  // 2. Ketuk titik petunjuk atau peti harta karun!
   if(st.points&&st.points.length){
     let best=null, bestD=44;
     st.points.forEach((pt,i)=>{
@@ -2401,28 +2711,30 @@ document.getElementById('tMapCanvas').addEventListener('pointerdown',(e)=>{
       const isFinal=best.i===st.points.length-1;
       tMapBounces['pt'+best.i]=1;
       tMapBurst(best.wx,best.wy,['#FFD93D','#FF6B6B','#4CC38A','#fff'],18);
-      tMapPop(best.wx,best.wy-16,isFinal?'💎':'✨');
+      tMapPop(best.wx,best.wy-16,isFinal?'💎':'⭐');
       tone(780+best.i*120,0,.1,'triangle',.14);tone(1175+best.i*100,.08,.16,'sine',.12);
-      say(isFinal?`Harta karun emas di ${best.pt.place}!`:best.pt.hint);
+      tMapSay(isFinal?`Harta karun emas di ${best.pt.place}!`:best.pt.hint);
       return;
     }
   }
 
-  // 3. Ketuk landmark pulau (ikan, buaya, singa, pelangi, rumah)!
+  // 3. Ketuk landmark pulau (ikan, buaya, kebun binatang, rumah, zebra cross)!
+  const house=st.house||{x:-7.5,z:-6.5};
+  const zoo=st.zoo||{x:-9.5,z:-13.5};
   const lms=[
-    {id:'fish', xy:toXY(st.pond.x,st.pond.z),   emo:'💦', speak:'Kolam ikan! Byur!', sfx:'swim'},
-    {id:'croc', xy:toXY(st.swamp.x,st.swamp.z), emo:'🐊', speak:'Ada buaya!',        sfx:'roar'},
-    {id:'zoo',  xy:toXY(-9.5,-13.5),            emo:'🐾', speak:'Halo hewan lucu!',  sfx:'magic'},
-    {id:'rain', xy:toXY(0,-26),                 emo:'🌈', speak:'Pelangi cantik!',   sfx:'music'},
-    {id:'home', xy:toXY(-7.5,-6.5),             emo:'🏠', speak:'Rumah Ale!',        sfx:'gift'}
+    {id:'fish',  xy:toXY(st.pond.x,st.pond.z),   emo:'💦', speak:'Kolam ikan! Byur!',    sfx:'swim'},
+    {id:'croc',  xy:toXY(st.swamp.x,st.swamp.z), emo:'🐊', speak:'Ada buaya!',           sfx:'roar'},
+    {id:'zoo',   xy:toXY(zoo.x,zoo.z),           emo:'🐾', speak:'Kebun binatang Ale!',  sfx:'magic'},
+    {id:'home',  xy:toXY(house.x,house.z),       emo:'🏠', speak:'Rumah Ale!',           sfx:'gift'},
+    {id:'zebra', xy:toXY(0,st.roadZ),            emo:'🦓', speak:'Zebra cross!',         sfx:'music'}
   ];
   for(const lm of lms){
-    if(Math.hypot(mx-lm.xy[0],my-lm.xy[1])<36){
+    if(Math.hypot(mx-lm.xy[0],my-lm.xy[1])<34){
       tMapBounces[lm.id]=1;
       tMapBurst(lm.xy[0],lm.xy[1],['#FFD93D','#67E8F9','#FF7EB6','#4ADE80'],14);
       tMapPop(lm.xy[0],lm.xy[1]-16,lm.emo);
       sfx(lm.sfx);
-      say(lm.speak);
+      tMapSay(lm.speak);
       return;
     }
   }
