@@ -2076,7 +2076,7 @@ function openCozyHouseModal(isRaining){
       {
         label:'🥛 Susu',
         onTap:(fx,imgEl)=>{
-          swapHouseImg(imgEl,'images/events/ev_home_milk.svg','evSwapPop');
+          swapHouseImg(imgEl,'images/events/ev_home_alt.jpg','evSwapPop');
           sfx('drink');
           spawnEvFloat(fx,['💖','🥛','✨'],6);
           const now=Date.now();
@@ -2086,7 +2086,7 @@ function openCozyHouseModal(isRaining){
       {
         label:'🧸 Peluk',
         onTap:(fx,imgEl)=>{
-          swapHouseImg(imgEl,'images/events/ev_home_hug.svg','evSwapHug');
+          swapHouseImg(imgEl,'images/events/ev_home.jpg','evSwapHug');
           tone(659,0,.11,'sine',.12);tone(880,.09,.15,'sine',.12);tone(1047,.18,.22,'sine',.1);
           spawnEvFloat(fx,['💖','🧸','🌟'],6);
           const now=Date.now();
@@ -2162,15 +2162,7 @@ if(window.Adventure3D){
       },
       onPondSplash:()=>{
         for(let i=0;i<5;i++)tone(650+i*110,i*.06,.08,'sine',.1);
-        showEventPopup({
-          id:'swim',
-          badge:'🐟 Berenang & Ikan!',
-          badgeCls:'rain',
-          img:'images/events/ev_swim.svg',
-          btnText:'💦 Seru!',
-          btnCls:'blue',
-          speak:'Byur! Ale berenang sama ikan-ikan!'
-        });
+        say('Byur! Lihat Ale, ikan-ikan senang melompat di kolam!');
       },
       onSwampWarn:()=>{
         if(showEventPopup({
@@ -2259,36 +2251,11 @@ if(window.Adventure3D){
       },
       onZebraSafe:()=>{
         addStar(1);tada();confetti();
-        if(!showEventPopup({
-          id:'zebra',
-          badge:'🦓 Pintar! Zebra Cross!',
-          badgeCls:'zoo',
-          img:'images/events/ev_zebra.svg',
-          btnText:'⭐ Hebat!',
-          speak:'Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!'
-        })){
-          say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
-        }
+        say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
       },
       onRocketLaunchpad:()=>{
         tone(523,0,.1,'triangle',.12);tone(659,.08,.1,'triangle',.12);tone(784,.16,.14,'triangle',.12);tone(1047,.26,.22,'triangle',.12);
-        showEventPopup({
-          key:'rocket',
-          priority:true,
-          autoClose:false,
-          noLock:true,
-          slideMs:3000,
-          showCloseBtn:true,
-          badgeCls:'gold',
-          btnCls:'gold',
-          btnText:'👨‍🚀 Main Astronot!',
-          slides:[
-            {img:'images/events/ev_rocket_1.svg', badge:'🚀 Siap ke Bulan!',   speak:'Wah, Roket Astronot Ale! Tiga, dua, satu!'},
-            {img:'images/events/ev_rocket_2.svg', badge:'✨ Meluncur! Wush!',  speak:'Wush! Roket meluncur tinggi ke langit!'},
-            {img:'images/events/ev_rocket_3.svg', badge:'🌕 Sampai di Bulan!', speak:'Hore! Astronot Ale sampai di Bulan!'}
-          ],
-          onAction:()=>openMiniGame('astronot',true,'Galaksi Ale')
-        });
+        openMiniGame('astronot',true,'Galaksi Ale');
       },
       onTreasureStart:(firstPt)=>{
         updMapBtn();

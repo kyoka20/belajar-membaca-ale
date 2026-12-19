@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v20';
+const CACHE_NAME = 'ale-membaca-v21';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,15 +17,9 @@ const STATIC_ASSETS = [
   './images/events/ev_rain.jpg',
   './images/events/ev_soaked.jpg',
   './images/events/ev_home.jpg',
+  './images/events/ev_home_alt.jpg',
   './images/events/ev_treasure.jpg',
-  './images/events/ev_zoo.jpg',
-  './images/events/ev_home_milk.svg',
-  './images/events/ev_home_hug.svg',
-  './images/events/ev_swim.svg',
-  './images/events/ev_zebra.svg',
-  './images/events/ev_rocket_1.svg',
-  './images/events/ev_rocket_2.svg',
-  './images/events/ev_rocket_3.svg'
+  './images/events/ev_zoo.jpg'
 ];
 
 self.addEventListener('install', (e) => {
