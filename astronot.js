@@ -6,11 +6,11 @@
  */
 (function(){
   const SECTORS = [
-    { name:'Galaksi Bulan',   emo:'🌕', bg:['#080D2B','#151E54','#252B75'], neb:'rgba(129,140,248,0.22)', pCol:'#FDE68A', pRim:'#F59E0B', ring:false },
-    { name:'Cincin Saturnus', emo:'🪐', bg:['#140836','#2C1463','#4C1D95'], neb:'rgba(244,114,182,0.20)', pCol:'#FDBA74', pRim:'#EA580C', ring:true  },
-    { name:'Nebula Pelangi',  emo:'🌈', bg:['#061B38','#113A6B','#1E568F'], neb:'rgba(56,189,248,0.22)',  pCol:'#67E8F9', pRim:'#06B6D4', ring:true  },
-    { name:'Planet Mars',     emo:'🔴', bg:['#1C0A29','#3E1247','#6B1D57'], neb:'rgba(251,113,133,0.22)', pCol:'#FB7185', pRim:'#E11D48', ring:false },
-    { name:'Taman Bintang',   emo:'🌟', bg:['#07182B','#103354','#1E4E79'], neb:'rgba(167,139,250,0.22)', pCol:'#C4B5FD', pRim:'#7C3AED', ring:false }
+    { name:'Galaksi Bulan',   emo:'🌕', bg:['#080D2B','#151E54','#252B75'], neb:'rgba(129,140,248,0.22)' },
+    { name:'Cincin Saturnus', emo:'🪐', bg:['#140836','#2C1463','#4C1D95'], neb:'rgba(244,114,182,0.20)' },
+    { name:'Nebula Pelangi',  emo:'🌈', bg:['#061B38','#113A6B','#1E568F'], neb:'rgba(56,189,248,0.22)'  },
+    { name:'Planet Mars',     emo:'🔴', bg:['#1C0A29','#3E1247','#6B1D57'], neb:'rgba(251,113,133,0.22)' },
+    { name:'Taman Bintang',   emo:'🌟', bg:['#07182B','#103354','#1E4E79'], neb:'rgba(167,139,250,0.22)' }
   ];
 
   const STAR_COLS = ['#FFD93D','#FF7EB6','#6EE7B7','#60A5FA','#FDBA74','#C084FC'];
@@ -172,8 +172,8 @@
     overlay.className = 'astroFull';
     overlay.id = 'astroFull';
 
-    const totalWaves = q.waves || 3;
-    const perWave = q.perWave || 4;
+    const totalWaves = q.waves || 2;
+    const perWave = q.perWave || 3;
     const sectorIdx = (q.planetIdx || 0) % SECTORS.length;
     const sector = SECTORS[sectorIdx];
 
@@ -247,6 +247,16 @@
     // Huge open scrollable galaxy world!
     let WW = Math.max(1150, Math.floor(VW * 2.35));
     let WH = Math.max(880,  Math.floor(VH * 1.95));
+    let skyGrad = null;
+
+    function rebuildSkyGrad(sec){
+      const s = sec || (state ? state.sector : sector);
+      const g = ctx.createLinearGradient(0, 0, 0, VH);
+      g.addColorStop(0, s.bg[0]);
+      g.addColorStop(0.55, s.bg[1]);
+      g.addColorStop(1, s.bg[2]);
+      skyGrad = g;
+    }
 
     function resize(){
       VW = Math.max(300, window.innerWidth);
@@ -257,6 +267,7 @@
       cv.width = VW * DPR;
       cv.height = VH * DPR;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      rebuildSkyGrad();
     }
     resize();
 
@@ -276,7 +287,6 @@
       raf: 0,
       prev: 0,
       t: 0,
-      q,
       wave: 1,
       totalWaves,
       perWave,
@@ -285,12 +295,10 @@
       sectorIdx,
       sector,
       hits: 0,
-      totalHits: 0,
       miss: 0,
       anyMiss: false,
       waveMiss: false,
       phase: 'play', // 'play' | 'warp' | 'launching' | 'done'
-      warpT: 0,
       launchT: 0,
       timers: [],
       keys: {},
@@ -503,6 +511,7 @@
       if(S.phase !== 'play') return;
       S.sectorIdx = (S.sectorIdx + 1) % SECTORS.length;
       S.sector = SECTORS[S.sectorIdx];
+      rebuildSkyGrad(S.sector);
       updHud();
       sfxWarp();
       spawnParticles(S.ale.x, S.ale.y, ['#FFD93D','#67E8F9','#F472B6','#fff'], 22, 180);
@@ -616,7 +625,6 @@
         it.dead = true;
         const gain = it.gold ? 2 : 1;
         S.hits = Math.min(S.perWave, S.hits + gain);
-        S.totalHits += gain;
         S.miss = 0;
         S.ale.spinT = 0.68;
         updHud();
@@ -666,7 +674,6 @@
 
     function startWarpToNextWave(){
       S.phase = 'warp';
-      S.warpT = 0;
       S.ale.spinT = 1.1;
       sfxWarp();
       if(typeof confetti === 'function') confetti();
@@ -682,6 +689,7 @@
         S.waveMiss = false;
         S.sectorIdx = (S.sectorIdx + 1) % SECTORS.length;
         S.sector = SECTORS[S.sectorIdx];
+        rebuildSkyGrad(S.sector);
         if(helpers.nextLetter){
           const nxt = helpers.nextLetter(S.currentL);
           S.currentL = nxt.L;
@@ -1142,7 +1150,6 @@
           }
         }
       } else if(S.phase === 'warp'){
-        S.warpT += dt;
         a.vx = 0; a.vy = 0;
       } else if(S.phase === 'launching'){
         S.launchT += dt;
@@ -1294,11 +1301,7 @@
       S.popups = S.popups.filter(pop => pop.life > 0);
 
       // ===== RENDER =====
-      const bg = ctx.createLinearGradient(0, 0, 0, VH);
-      bg.addColorStop(0, S.sector.bg[0]);
-      bg.addColorStop(0.55, S.sector.bg[1]);
-      bg.addColorStop(1, S.sector.bg[2]);
-      ctx.fillStyle = bg;
+      ctx.fillStyle = skyGrad || S.sector.bg[0];
       ctx.fillRect(0, 0, VW, VH);
 
       // Nebula clouds (parallax)
@@ -1308,19 +1311,26 @@
       ctx.fillStyle = nb; ctx.fillRect(0, 0, VW, VH);
 
       // Parallax Stars (or Hyper-Warp streak lines during Warp!)
-      for(const st of bgStars){
-        const sx = ((st.x * WW - S.cam.x * st.depth) % VW + VW) % VW;
-        const sy = ((st.y * WH - S.cam.y * st.depth) % VH + VH) % VH;
-        const al = 0.35 + 0.65 * Math.abs(Math.sin(S.t * st.sp + st.ph));
-        if(S.phase === 'warp'){
-          ctx.strokeStyle = `rgba(186,230,253,${al.toFixed(2)})`;
+      ctx.save();
+      if(S.phase === 'warp'){
+        ctx.strokeStyle = '#BAE6FD';
+        for(const st of bgStars){
+          const sx = ((st.x * WW - S.cam.x * st.depth) % VW + VW) % VW;
+          const sy = ((st.y * WH - S.cam.y * st.depth) % VH + VH) % VH;
+          ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(S.t * st.sp + st.ph));
           ctx.lineWidth = st.r * 1.2;
           ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + 44); ctx.stroke();
-        } else {
-          ctx.fillStyle = `rgba(255,255,255,${al.toFixed(2)})`;
+        }
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        for(const st of bgStars){
+          const sx = ((st.x * WW - S.cam.x * st.depth) % VW + VW) % VW;
+          const sy = ((st.y * WH - S.cam.y * st.depth) % VH + VH) % VH;
+          ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(S.t * st.sp + st.ph));
           ctx.beginPath(); ctx.arc(sx, sy, st.r, 0, Math.PI*2); ctx.fill();
         }
       }
+      ctx.restore();
 
       // Shooting star
       if(S.shooting){

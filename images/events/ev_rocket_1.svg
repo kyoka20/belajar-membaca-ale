@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#AEE6FF"/>
+      <stop offset="65%" stop-color="#E2F7FF"/>
+      <stop offset="100%" stop-color="#FFF5D9"/>
+    </linearGradient>
+    <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B0F0BC"/>
+      <stop offset="100%" stop-color="#7FD99B"/>
+    </linearGradient>
+    <linearGradient id="padBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D4CEFA"/>
+      <stop offset="100%" stop-color="#ABA2E0"/>
+    </linearGradient>
+
+    <!-- Rocket Gradients -->
+    <linearGradient id="rocketBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="65%" stop-color="#FFF2E0"/>
+      <stop offset="100%" stop-color="#F2D8BC"/>
+    </linearGradient>
+    <linearGradient id="rocketCoral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFA3AC"/>
+      <stop offset="55%" stop-color="#FF7888"/>
+      <stop offset="100%" stop-color="#EB596D"/>
+    </linearGradient>
+    <radialGradient id="portholeGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#E8FAFF"/>
+      <stop offset="60%" stop-color="#9BE2FF"/>
+      <stop offset="100%" stop-color="#5DBBE8"/>
+    </radialGradient>
+
+    <!-- Astronaut Ale Gradients -->
+    <radialGradient id="skinGrad" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FFE4CC"/>
+      <stop offset="65%" stop-color="#FCD1AE"/>
+      <stop offset="100%" stop-color="#F0B389"/>
+    </radialGradient>
+    <linearGradient id="hairGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#3E3038"/>
+      <stop offset="55%" stop-color="#291E24"/>
+      <stop offset="100%" stop-color="#1E151A"/>
+    </linearGradient>
+    <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF88B0" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#FFA6C4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFA6C4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suitWhite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#FFF2F7"/>
+      <stop offset="100%" stop-color="#F2DCE6"/>
+    </linearGradient>
+    <linearGradient id="suitPink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFC2DA"/>
+      <stop offset="100%" stop-color="#FF8AB6"/>
+    </linearGradient>
+    <radialGradient id="helmetGlass" cx="35%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#DFF6FF" stop-opacity="0.18"/>
+      <stop offset="88%" stop-color="#A8E4FF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+    </radialGradient>
+    <linearGradient id="starClipGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF282"/>
+      <stop offset="100%" stop-color="#FFC72C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bright Pastel Sky -->
+  <rect width="600" height="470" fill="url(#skyGrad)"/>
+
+  <!-- Fluffy Pastel Clouds -->
+  <g fill="#FFFFFF" opacity="0.94">
+    <circle cx="88" cy="112" r="28"/>
+    <circle cx="126" cy="100" r="36"/>
+    <circle cx="164" cy="112" r="28"/>
+    <rect x="84" y="112" width="84" height="28" rx="14"/>
+
+    <circle cx="468" cy="108" r="26"/>
+    <circle cx="502" cy="96" r="34"/>
+    <circle cx="536" cy="108" r="24"/>
+    <rect x="464" y="108" width="76" height="26" rx="13"/>
+
+    <circle cx="240" cy="176" r="22"/>
+    <circle cx="268" cy="168" r="26"/>
+    <circle cx="294" cy="176" r="20"/>
+    <rect x="236" y="176" width="62" height="22" rx="11"/>
+  </g>
+
+  <!-- Soft Pastel Green Hills -->
+  <path d="M0 432 Q160 375 340 422 Q480 385 600 418 L600 540 L0 540 Z" fill="url(#hillGrad)"/>
+
+  <!-- Cute Pastel Launchpad Gantry Tower (Right Behind Rocket) -->
+  <g transform="translate(494, 178)">
+    <rect x="0" y="0" width="38" height="296" rx="14" fill="#C9C2F2"/>
+    <rect x="8" y="20" width="22" height="250" rx="8" fill="#E3DFFF"/>
+    <!-- Pastel Horizontal Crossbars -->
+    <rect x="-4" y="48" width="46" height="12" rx="6" fill="#FFB3CE"/>
+    <rect x="-4" y="116" width="46" height="12" rx="6" fill="#FFE680"/>
+    <rect x="-4" y="184" width="46" height="12" rx="6" fill="#9EEFD4"/>
+    <!-- Cute Connecting Walkway Arm -->
+    <rect x="-56" y="74" width="60" height="14" rx="7" fill="#C9C2F2"/>
+    <!-- Top Beacon Light -->
+    <circle cx="19" cy="-10" r="11" fill="#FFE066"/>
+    <circle cx="16" cy="-13" r="4" fill="#FFF9CC"/>
+  </g>
+
+  <!-- Colorful Pastel Launchpad Platform -->
+  <g>
+    <rect x="0" y="484" width="600" height="116" fill="#E6E2FA"/>
+    <path d="M40 488 Q300 474 560 488 L580 544 L20 544 Z" fill="url(#padBase)"/>
+    <!-- Cute Pastel Decorative Stripes on Pad -->
+    <rect x="82" y="502" width="48" height="16" rx="8" fill="#FFE680"/>
+    <rect x="150" y="502" width="48" height="16" rx="8" fill="#FFB3CE"/>
+    <rect x="218" y="502" width="48" height="16" rx="8" fill="#9EEFD4"/>
+    <rect x="346" y="502" width="48" height="16" rx="8" fill="#FFE680"/>
+    <rect x="414" y="502" width="48" height="16" rx="8" fill="#FFB3CE"/>
+    <rect x="482" y="502" width="48" height="16" rx="8" fill="#9EEFD4"/>
+    <!-- Rocket Exhaust Grate Shadow -->
+    <ellipse cx="386" cy="486" rx="108" ry="18" fill="#9086C9" opacity="0.5"/>
+  </g>
+
+  <!-- === CHUBBY SMILING PASTEL CORAL-RED & CREAM ROCKET === -->
+  <g id="rocket" transform="translate(386, 294)">
+    <!-- Rocket Engine Nozzle -->
+    <path d="M-36 138 L36 138 L48 168 L-48 168 Z" fill="#8C93B0"/>
+    <ellipse cx="0" cy="168" rx="48" ry="10" fill="#6D7491"/>
+
+    <!-- Chubby Left & Right Coral-Red Fins -->
+    <path d="M-74 68 C-118 86, -124 146, -104 172 C-86 160, -68 148, -56 136 Z" fill="url(#rocketCoral)"/>
+    <path d="M74 68 C118 86, 124 146, 104 172 C86 160, 68 148, 56 136 Z" fill="url(#rocketCoral)"/>
+
+    <!-- Main Chubby Cream Rocket Body -->
+    <path d="M0 -184 C68 -134, 92 -34, 78 134 C50 152, -50 152, -78 134 C-92 -34, -68 -134, 0 -184 Z" fill="url(#rocketBody)"/>
+    <!-- Glossy Cream Highlight on Left Side -->
+    <path d="M-48 -60 Q-62 20 -52 106 Q-38 106 -34 102 Q-42 20 -32 -56 Z" fill="#FFFFFF" opacity="0.72"/>
+
+    <!-- Coral-Red Nose Cone -->
+    <path d="M0 -184 C34 -158, 56 -118, 66 -82 Q0 -66 -66 -82 C-56 -118, -34 -158, 0 -184 Z" fill="url(#rocketCoral)"/>
+    <ellipse cx="-16" cy="-126" rx="10" ry="22" transform="rotate(18 -16 -126)" fill="#FFCBD0" opacity="0.55"/>
+
+    <!-- Pastel Yellow Belly Band -->
+    <path d="M-78 98 Q0 112 78 98 L76 124 Q0 138 -76 124 Z" fill="#FFE680"/>
+
+    <!-- Center Front Fin -->
+    <path d="M-12 114 Q0 100 12 114 L10 176 Q0 184 -10 176 Z" fill="url(#rocketCoral)"/>
+
+    <!-- Big Round Porthole Window -->
+    <circle cx="0" cy="-16" r="46" fill="#FFE082"/>
+    <circle cx="0" cy="-16" r="36" fill="url(#portholeGrad)"/>
+    <ellipse cx="-12" cy="-28" rx="12" ry="7" transform="rotate(-32 -12 -28)" fill="#FFFFFF" opacity="0.75"/>
+    <circle cx="14" cy="-4" r="4.5" fill="#FFFFFF" opacity="0.65"/>
+
+    <!-- Cute Smiling Rocket Face Below Window -->
+    <g>
+      <circle cx="-26" cy="54" r="7" fill="#2F2633"/>
+      <circle cx="-28" cy="51.5" r="2.6" fill="#FFFFFF"/>
+      <circle cx="26" cy="54" r="7" fill="#2F2633"/>
+      <circle cx="24" cy="51.5" r="2.6" fill="#FFFFFF"/>
+      <ellipse cx="-38" cy="64" rx="10" ry="6" fill="#FFA6C2" opacity="0.75"/>
+      <ellipse cx="38" cy="64" rx="10" ry="6" fill="#FFA6C2" opacity="0.75"/>
+      <path d="M-12 62 Q0 76 12 62 Q12 67 9 70 Q0 78 -9 70 Q-12 67 -12 62 Z" fill="#D94C6A"/>
+    </g>
+  </g>
+
+  <!-- === ASTRONAUT ALE WAVING EXCITEDLY === -->
+  <g id="astronaut-ale" transform="translate(178, 354)">
+    <!-- Soft Ground Shadow -->
+    <ellipse cx="0" cy="144" rx="64" ry="14" fill="#8B82C4" opacity="0.38"/>
+
+    <!-- Backpack Life-Support Pack -->
+    <rect x="-66" y="14" width="132" height="86" rx="28" fill="#FFA6C8"/>
+    <rect x="-56" y="22" width="112" height="70" rx="22" fill="#FFC4DC"/>
+
+    <!-- Puffy Astronaut Legs & Pink Boots -->
+    <rect x="-42" y="84" width="36" height="48" rx="18" fill="url(#suitWhite)"/>
+    <rect x="6" y="84" width="36" height="48" rx="18" fill="url(#suitWhite)"/>
+    <!-- Puffy Pastel Pink Boots -->
+    <ellipse cx="-26" cy="134" rx="26" ry="15" fill="url(#suitPink)"/>
+    <ellipse cx="-30" cy="129" rx="10" ry="4.5" fill="#FFE0EC" opacity="0.7"/>
+    <ellipse cx="26" cy="134" rx="26" ry="15" fill="url(#suitPink)"/>
+    <ellipse cx="30" cy="129" rx="10" ry="4.5" fill="#FFE0EC" opacity="0.7"/>
+
+    <!-- Left Puffy Arm Raised Waving Excitedly! -->
+    <path d="M-46 32 Q-92 6 -90 -46 C-90 -64 -62 -64 -60 -44 Q-56 -8 -28 16 Z" fill="url(#suitWhite)"/>
+    <!-- Pink Wrist Cuff & Chubby White/Pink Glove -->
+    <rect x="-92" y="-44" width="32" height="12" rx="6" transform="rotate(-12 -76 -38)" fill="#FF92BC"/>
+    <circle cx="-78" cy="-58" r="18" fill="#FFA6C8"/>
+    <circle cx="-90" cy="-68" r="6" fill="#FFA6C8"/>
+    <circle cx="-78" cy="-75" r="6" fill="#FFA6C8"/>
+    <circle cx="-65" cy="-70" r="6" fill="#FFA6C8"/>
+
+    <!-- Right Puffy Arm -->
+    <path d="M46 32 Q84 54 74 86 C68 100 44 96 46 80 Q50 62 32 48 Z" fill="url(#suitWhite)"/>
+    <circle cx="60" cy="86" r="15" fill="#FFA6C8"/>
+
+    <!-- Puffy Pastel Pink-and-White Astronaut Torso -->
+    <rect x="-50" y="16" width="100" height="86" rx="40" fill="url(#suitWhite)"/>
+    <!-- Pastel Pink Belt -->
+    <rect x="-50" y="72" width="100" height="16" rx="8" fill="url(#suitPink)"/>
+    <rect x="-12" y="69" width="24" height="22" rx="7" fill="#FFE666"/>
+    <!-- Chest Control Panel -->
+    <rect x="-28" y="34" width="56" height="30" rx="12" fill="#FFE3EE"/>
+    <circle cx="-14" cy="49" r="6" fill="#7CE0FF"/>
+    <circle cx="0" cy="49" r="6" fill="#FFE066"/>
+    <circle cx="14" cy="49" r="6" fill="#96EBAB"/>
+    <!-- Pastel Pink Helmet Collar Ring -->
+    <ellipse cx="0" cy="18" rx="48" ry="14" fill="url(#suitPink)"/>
+
+    <!-- Back Bubble Helmet Sphere -->
+    <circle cx="0" cy="-54" r="82" fill="#E3F6FF" opacity="0.55"/>
+
+    <!-- Ale's Head Inside Helmet -->
+    <g transform="translate(0, -52)">
+      <!-- Back Black Bob Hair -->
+      <ellipse cx="0" cy="0" rx="68" ry="64" fill="url(#hairGrad)"/>
+      <path d="M-64 0 Q-68 46 -40 58 Q-16 66 0 62 Q16 66 40 58 Q68 46 64 0 Z" fill="url(#hairGrad)"/>
+      <!-- Chubby Face -->
+      <path d="M-54 -4 C-54 -46, 54 -46, 54 -4 C54 38, 32 58, 0 58 C-32 58, -54 38, -54 -4 Z" fill="url(#skinGrad)"/>
+      <!-- Rosy Cheeks -->
+      <ellipse cx="-32" cy="22" rx="18" ry="12" fill="url(#cheekGrad)"/>
+      <ellipse cx="32" cy="22" rx="18" ry="12" fill="url(#cheekGrad)"/>
+      <!-- Big Glossy Sparkling Eyes -->
+      <ellipse cx="-24" cy="4" rx="11" ry="13" fill="#2A1E24"/>
+      <circle cx="-27" cy="0" r="4.5" fill="#FFFFFF"/>
+      <circle cx="-20" cy="8" r="2" fill="#FFFFFF"/>
+      <ellipse cx="24" cy="4" rx="11" ry="13" fill="#2A1E24"/>
+      <circle cx="21" cy="0" r="4.5" fill="#FFFFFF"/>
+      <circle cx="28" cy="8" r="2" fill="#FFFFFF"/>
+      <!-- Button Nose -->
+      <ellipse cx="0" cy="15" rx="4" ry="2.8" fill="#F0A582"/>
+      <!-- Excited Open Happy Smile -->
+      <path d="M-16 26 Q0 50 16 26 Q0 32 -16 26 Z" fill="#D94C6A"/>
+      <path d="M-9 37 Q0 33 9 37 Q0 45 -9 37 Z" fill="#FF8AA6"/>
+      <!-- Front Black Bob Hair & Bangs -->
+      <path d="M-58 4 C-62 -40, -36 -64, 0 -64 C36 -64, 62 -40, 58 4 C54 -16, 46 -26, 36 -30 C28 -20, 14 -16, 4 -24 C-4 -16, -22 -14, -36 -28 C-46 -22, -54 -12, -58 4 Z" fill="url(#hairGrad)"/>
+      <!-- Hair Sheen -->
+      <path d="M-34 -42 Q-10 -54 16 -46 Q6 -38 -14 -38 Q-24 -38 -34 -42 Z" fill="#6A5562" opacity="0.55"/>
+      <!-- Tiny Bright Yellow Star Hairclip -->
+      <g transform="translate(30, -32) rotate(12)">
+        <path d="M0 -11 L3.2 -3.8 L11 -3.2 L5 1.8 L6.8 9.6 L0 5.6 L-6.8 9.6 L-5 1.8 L-11 -3.2 L-3.2 -3.8 Z" fill="#F2AE1C" transform="translate(1, 1.5)"/>
+        <path d="M0 -11 L3.2 -3.8 L11 -3.2 L5 1.8 L6.8 9.6 L0 5.6 L-6.8 9.6 L-5 1.8 L-11 -3.2 L-3.2 -3.8 Z" fill="url(#starClipGrad)"/>
+        <circle cx="-1.5" cy="-2.5" r="2" fill="#FFFBE0" opacity="0.85"/>
+      </g>
+    </g>
+
+    <!-- Clear Glossy Bubble Helmet Front Glass -->
+    <circle cx="0" cy="-54" r="82" fill="url(#helmetGlass)"/>
+    <!-- Crisp Glossy Bubble Reflections -->
+    <path d="M-54 -94 Q-32 -122 6 -122 Q-18 -108 -38 -84 Q-48 -78 -54 -94 Z" fill="#FFFFFF" opacity="0.68"/>
+    <ellipse cx="48" cy="-16" rx="8" ry="18" transform="rotate(24 48 -16)" fill="#FFFFFF" opacity="0.38"/>
+  </g>
+
+  <!-- Golden Sparkles & Twinkling Stars -->
+  <g fill="#FFD84D">
+    <path d="M274 226 Q277 240 291 243 Q277 246 274 260 Q271 246 257 243 Q271 240 274 226 Z"/>
+    <path d="M84 224 Q87 235 98 238 Q87 241 84 252 Q81 241 70 238 Q81 235 84 224 Z" fill="#FFE680"/>
+    <path d="M472 192 Q475 203 486 206 Q475 209 472 220 Q469 209 458 206 Q469 203 472 192 Z"/>
+    <path d="M312 88 Q315 98 325 101 Q315 104 312 114 Q309 104 299 101 Q309 98 312 88 Z" fill="#FFE680"/>
+    <circle cx="242" cy="272" r="5" fill="#FFF2A6"/>
+    <circle cx="464" cy="252" r="5.5" fill="#FFF2A6"/>
+  </g>
+</svg>

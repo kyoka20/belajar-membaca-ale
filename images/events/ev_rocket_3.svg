@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <!-- Deep Dreamy Pastel Space Sky -->
+    <linearGradient id="spaceBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B3873"/>
+      <stop offset="55%" stop-color="#625AA8"/>
+      <stop offset="100%" stop-color="#9A8CD9"/>
+    </linearGradient>
+    <radialGradient id="flagGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF7AD" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#FFE066" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#FFE066" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Butter-Yellow Smiling Moon Gradient -->
+    <radialGradient id="moonGrad" cx="42%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#FFF7B3"/>
+      <stop offset="55%" stop-color="#FFE36E"/>
+      <stop offset="100%" stop-color="#F2C244"/>
+    </radialGradient>
+
+    <!-- Earth & Saturn Gradients -->
+    <radialGradient id="earthGrad" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#B0F0FF"/>
+      <stop offset="60%" stop-color="#66CCF2"/>
+      <stop offset="100%" stop-color="#45A2D6"/>
+    </radialGradient>
+    <radialGradient id="saturnGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFEAC2"/>
+      <stop offset="60%" stop-color="#FFC782"/>
+      <stop offset="100%" stop-color="#F29E5E"/>
+    </radialGradient>
+
+    <!-- Astronaut Ale Gradients -->
+    <radialGradient id="skinGrad" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FFE4CC"/>
+      <stop offset="65%" stop-color="#FCD1AE"/>
+      <stop offset="100%" stop-color="#F0B389"/>
+    </radialGradient>
+    <linearGradient id="hairGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#3E3038"/>
+      <stop offset="55%" stop-color="#291E24"/>
+      <stop offset="100%" stop-color="#1E151A"/>
+    </linearGradient>
+    <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF88B0" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#FFA6C4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFA6C4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suitWhite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#FFF2F7"/>
+      <stop offset="100%" stop-color="#F2DCE6"/>
+    </linearGradient>
+    <linearGradient id="suitPink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFC2DA"/>
+      <stop offset="100%" stop-color="#FF8AB6"/>
+    </linearGradient>
+    <radialGradient id="helmetGlass" cx="35%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#DFF6FF" stop-opacity="0.18"/>
+      <stop offset="88%" stop-color="#A8E4FF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+    </radialGradient>
+    <linearGradient id="starClipGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF282"/>
+      <stop offset="100%" stop-color="#FFC72C"/>
+    </linearGradient>
+    <clipPath id="earthClip">
+      <circle cx="0" cy="0" r="56"/>
+    </clipPath>
+  </defs>
+
+  <!-- Deep Dreamy Pastel Starry Space -->
+  <rect width="600" height="600" fill="url(#spaceBg)"/>
+
+  <!-- Soft Pastel Nebula Clouds -->
+  <ellipse cx="140" cy="210" rx="140" ry="62" transform="rotate(-16 140 210)" fill="#C9A8FF" opacity="0.18"/>
+  <ellipse cx="470" cy="240" rx="130" ry="56" transform="rotate(14 470 240)" fill="#FFB3DE" opacity="0.16"/>
+
+  <!-- Twinkling Stars Across the Sky -->
+  <g fill="#FFF4B3">
+    <path d="M236 52 Q239 64 251 67 Q239 70 236 82 Q233 70 221 67 Q233 64 236 52 Z"/>
+    <path d="M358 106 Q361 116 371 119 Q361 122 358 132 Q355 122 345 119 Q355 116 358 106 Z"/>
+    <path d="M54 244 Q57 254 67 257 Q57 260 54 270 Q51 260 41 257 Q51 254 54 244 Z"/>
+    <path d="M542 252 Q545 262 555 265 Q545 268 542 278 Q539 268 529 265 Q539 262 542 252 Z"/>
+    <path d="M294 166 Q296 174 304 176 Q296 178 294 186 Q292 178 284 176 Q292 174 294 166 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.85">
+    <circle cx="192" cy="112" r="3.5"/>
+    <circle cx="310" cy="64" r="4"/>
+    <circle cx="404" cy="48" r="3.5"/>
+    <circle cx="554" cy="176" r="3.5"/>
+    <circle cx="44" cy="174" r="3"/>
+    <circle cx="442" cy="212" r="3.5"/>
+    <circle cx="118" cy="264" r="3.5"/>
+    <circle cx="518" cy="322" r="4"/>
+  </g>
+
+  <!-- === PASTEL BLUE-GREEN EARTH (Top Left) === -->
+  <g transform="translate(106, 108)">
+    <!-- Soft Atmospheric Halo -->
+    <circle cx="0" cy="0" r="68" fill="#A3ECFF" opacity="0.24"/>
+    <circle cx="0" cy="0" r="56" fill="url(#earthGrad)"/>
+    <g clip-path="url(#earthClip)">
+      <!-- Pastel Mint Continents -->
+      <path d="M-48 -20 Q-16 -38 2 -14 Q14 4 -10 18 Q-36 22 -48 4 Z" fill="#94EDA8"/>
+      <path d="M18 -38 Q48 -32 54 -6 Q38 14 20 2 Q10 -14 18 -38 Z" fill="#94EDA8"/>
+      <path d="M-12 28 Q16 20 38 38 Q22 58 -14 54 Z" fill="#82E39B"/>
+      <!-- Soft Wispy Clouds -->
+      <rect x="-32" y="-26" width="38" height="10" rx="5" fill="#FFFFFF" opacity="0.72"/>
+      <rect x="4" y="10" width="42" height="10" rx="5" fill="#FFFFFF" opacity="0.72"/>
+    </g>
+    <!-- Glossy Earth Highlight -->
+    <ellipse cx="-20" cy="-22" rx="14" ry="8" transform="rotate(-34 -20 -22)" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- === SMILING RINGED PASTEL SATURN (Top Right) === -->
+  <g transform="translate(486, 118)">
+    <!-- Back Half of Pastel Lavender-Pink Ring -->
+    <path d="M-76 14 A80 22 -18 0 1 76 -14 A70 16 -18 0 0 -76 14 Z" fill="#E3B8FF" opacity="0.85"/>
+    <!-- Saturn Body -->
+    <circle cx="0" cy="0" r="44" fill="url(#saturnGrad)"/>
+    <!-- Soft Pastel Stripes -->
+    <path d="M-40 -14 Q0 -20 40 -14 L42 -4 Q0 -10 -42 -4 Z" fill="#FFE0A6" opacity="0.5"/>
+    <!-- Cute Smiling Saturn Face -->
+    <circle cx="-13" cy="-4" r="4.5" fill="#4A2F26"/>
+    <circle cx="-14.5" cy="-5.5" r="1.7" fill="#FFFFFF"/>
+    <circle cx="13" cy="-4" r="4.5" fill="#4A2F26"/>
+    <circle cx="11.5" cy="-5.5" r="1.7" fill="#FFFFFF"/>
+    <ellipse cx="-22" cy="4" rx="6.5" ry="4" fill="#FF92B2" opacity="0.7"/>
+    <ellipse cx="22" cy="4" rx="6.5" ry="4" fill="#FF92B2" opacity="0.7"/>
+    <path d="M-7 3 Q0 12 7 3 Q7 6 5 8 Q0 13 -5 8 Q-7 6 -7 3 Z" fill="#8C4235"/>
+    <!-- Front Half of Pastel Lavender-Pink Ring -->
+    <path d="M-78 15 A80 22 -18 0 0 78 -15 L72 -12 A70 14 -18 0 1 -72 12 Z" fill="#F0C7FF"/>
+    <path d="M-66 14 A68 18 -18 0 0 66 -12 L62 -10 A60 12 -18 0 1 -62 12 Z" fill="#FFD6E8" opacity="0.8"/>
+  </g>
+
+  <!-- === CUTE SMILING PASTEL BUTTER-YELLOW CRATERED MOON === -->
+  <g id="smiling-moon">
+    <!-- Big Warm Curved Moon Horizon -->
+    <ellipse cx="300" cy="596" rx="372" ry="204" fill="url(#moonGrad)"/>
+    <!-- Soft Pastel-Amber Moon Craters -->
+    <ellipse cx="114" cy="476" rx="34" ry="16" transform="rotate(-12 114 476)" fill="#F0BE3A" opacity="0.58"/>
+    <ellipse cx="116" cy="479" rx="26" ry="11" transform="rotate(-12 116 479)" fill="#F7D25C" opacity="0.7"/>
+    <ellipse cx="78" cy="542" rx="22" ry="12" fill="#F0BE3A" opacity="0.5"/>
+    <ellipse cx="256" cy="552" rx="28" ry="13" fill="#F0BE3A" opacity="0.45"/>
+    <ellipse cx="524" cy="482" rx="30" ry="15" transform="rotate(14 524 482)" fill="#F0BE3A" opacity="0.52"/>
+    <ellipse cx="546" cy="548" rx="18" ry="10" fill="#F0BE3A" opacity="0.45"/>
+
+    <!-- Cute Gentle Smiling Face on Right Curve of the Moon -->
+    <g transform="translate(454, 520) rotate(6)">
+      <!-- Happy Closed Crescent Eyes -->
+      <path d="M-46 -8 Q-34 -24 -22 -8 Q-23 -4 -27 -6 Q-34 -15 -41 -6 Q-45 -4 -46 -8 Z" fill="#8C621E"/>
+      <path d="M22 -8 Q34 -24 46 -8 Q45 -4 41 -6 Q34 -15 27 -6 Q23 -4 22 -8 Z" fill="#8C621E"/>
+      <!-- Soft Rosy Peach Cheeks -->
+      <ellipse cx="-52" cy="8" rx="16" ry="10" fill="#FF9E9E" opacity="0.55"/>
+      <ellipse cx="52" cy="8" rx="16" ry="10" fill="#FF9E9E" opacity="0.55"/>
+      <!-- Sweet Gentle Moon Smile -->
+      <path d="M-16 6 Q0 24 16 6 Q16 11 12 14 Q0 25 -12 14 Q-16 11 -16 6 Z" fill="#9E6A22"/>
+    </g>
+  </g>
+
+  <!-- === GLOWING GOLDEN STAR FLAG (Planted in the Moon!) === -->
+  <g id="star-flag" transform="translate(362, 224)">
+    <!-- Radiant Golden Halo Behind Flag -->
+    <circle cx="38" cy="42" r="82" fill="url(#flagGlow)"/>
+    <!-- Flagpole Base Shadow -->
+    <ellipse cx="0" cy="212" rx="24" ry="7" fill="#D9A82E" opacity="0.55"/>
+    <!-- Flagpole -->
+    <rect x="-5" y="0" width="10" height="214" rx="5" fill="#FFF7EB"/>
+    <rect x="0" y="0" width="4" height="214" rx="2" fill="#E8D3B8" opacity="0.6"/>
+    <!-- Waving Pastel Pink & Gold Pennant Flag -->
+    <path d="M4 16 Q46 2 88 20 Q106 28 118 22 L114 82 Q92 92 66 80 Q36 68 4 82 Z" fill="#FFA6C8"/>
+    <path d="M4 16 Q46 2 88 20 Q106 28 118 22 L117 34 Q96 40 74 30 Q42 18 4 28 Z" fill="#FFC9DE" opacity="0.65"/>
+    <!-- Big Glowing Golden Star Emblem on Flag -->
+    <path d="M62 24 L68 40 L86 41 L72 52 L77 69 L62 59 L47 69 L52 52 L38 41 L56 40 Z" fill="#FFF282"/>
+    <path d="M62 29 L66 41 L79 42 L69 50 L72 62 L62 55 L52 62 L55 50 L45 42 L58 41 Z" fill="#FFFFFF" opacity="0.55"/>
+    <!-- Glowing Golden Star Finial on Top of Pole -->
+    <path d="M0 -24 L6 -8 L22 -7 L9 3 L14 19 L0 10 L-14 19 L-9 3 L-22 -7 L-6 -8 Z" fill="#FFE04D"/>
+    <circle cx="-3" cy="-5" r="4" fill="#FFFCE0"/>
+  </g>
+
+  <!-- === ASTRONAUT ALE BOUNCING JOYFULLY ON THE MOON === -->
+  <g id="astronaut-ale" transform="translate(238, 316) rotate(-6)">
+    <!-- Soft Bouncy Shadow on Moon Surface Underneath Her -->
+    <ellipse cx="10" cy="146" rx="54" ry="12" fill="#D9A82E" opacity="0.48"/>
+
+    <!-- Life-Support Backpack -->
+    <rect x="-62" y="14" width="124" height="82" rx="26" fill="#FFA6C8"/>
+    <rect x="-52" y="22" width="104" height="66" rx="20" fill="#FFC4DC"/>
+
+    <!-- Bouncing Puffy Astronaut Legs & Pink Boots (Joyful Mid-Air Jump!) -->
+    <g>
+      <rect x="-46" y="76" width="34" height="44" rx="17" transform="rotate(18 -29 98)" fill="url(#suitWhite)"/>
+      <ellipse cx="-42" cy="122" rx="24" ry="14" transform="rotate(24 -42 122)" fill="url(#suitPink)"/>
+
+      <rect x="12" y="76" width="34" height="44" rx="17" transform="rotate(-18 29 98)" fill="url(#suitWhite)"/>
+      <ellipse cx="42" cy="122" rx="24" ry="14" transform="rotate(-24 42 122)" fill="url(#suitPink)"/>
+    </g>
+
+    <!-- Left Puffy Arm Raised in Pure Joy! -->
+    <path d="M-44 30 Q-88 4 -86 -44 C-86 -62 -58 -62 -56 -42 Q-52 -8 -26 16 Z" fill="url(#suitWhite)"/>
+    <circle cx="-72" cy="-52" r="16" fill="#FFA6C8"/>
+
+    <!-- Right Puffy Arm Reaching Out Holding the Flagpole! -->
+    <path d="M42 28 Q84 22 114 26 C128 28 128 52 112 52 Q80 52 38 54 Z" fill="url(#suitWhite)"/>
+    <circle cx="118" cy="39" r="16" fill="#FFA6C8"/>
+
+    <!-- Puffy Pastel Pink-and-White Astronaut Torso -->
+    <rect x="-48" y="16" width="96" height="80" rx="38" fill="url(#suitWhite)"/>
+    <!-- Pastel Pink Belt & Yellow Buckle -->
+    <rect x="-48" y="68" width="96" height="15" rx="7.5" fill="url(#suitPink)"/>
+    <rect x="-11" y="65" width="22" height="20" rx="6" fill="#FFE666"/>
+    <!-- Chest Control Panel -->
+    <rect x="-26" y="34" width="52" height="26" rx="11" fill="#FFE3EE"/>
+    <circle cx="-13" cy="47" r="5.5" fill="#7CE0FF"/>
+    <circle cx="0" cy="47" r="5.5" fill="#FFE066"/>
+    <circle cx="13" cy="47" r="5.5" fill="#96EBAB"/>
+    <!-- Pastel Pink Helmet Collar Ring -->
+    <ellipse cx="0" cy="18" rx="46" ry="13" fill="url(#suitPink)"/>
+
+    <!-- Back Bubble Helmet Sphere -->
+    <circle cx="0" cy="-52" r="78" fill="#E3F6FF" opacity="0.52"/>
+
+    <!-- Ale's Head Inside Helmet -->
+    <g transform="translate(0, -50)">
+      <!-- Back Black Bob Hair -->
+      <ellipse cx="0" cy="0" rx="64" ry="60" fill="url(#hairGrad)"/>
+      <path d="M-60 0 Q-64 44 -38 56 Q-14 62 0 60 Q14 62 38 56 Q64 44 60 0 Z" fill="url(#hairGrad)"/>
+      <!-- Chubby Face -->
+      <path d="M-52 -4 C-52 -44, 52 -44, 52 -4 C52 36, 30 56, 0 56 C-30 56, -52 36, -52 -4 Z" fill="url(#skinGrad)"/>
+      <!-- Rosy Cheeks -->
+      <ellipse cx="-30" cy="20" rx="17" ry="11" fill="url(#cheekGrad)"/>
+      <ellipse cx="30" cy="20" rx="17" ry="11" fill="url(#cheekGrad)"/>
+      <!-- Joyful Crescent Laughing Eyes -->
+      <path d="M-36 6 Q-24 -12 -12 6 Q-13 10 -17 8 Q-24 -2 -31 8 Q-35 10 -36 6 Z" fill="#362226"/>
+      <path d="M12 6 Q24 -12 36 6 Q35 10 31 8 Q24 -2 17 8 Q13 10 12 6 Z" fill="#362226"/>
+      <!-- Button Nose -->
+      <ellipse cx="0" cy="14" rx="4" ry="2.8" fill="#F0A582"/>
+      <!-- Wide Joyful Open Smile -->
+      <path d="M-16 24 Q0 48 16 24 Q0 30 -16 24 Z" fill="#D94C6A"/>
+      <path d="M-9 35 Q0 31 9 35 Q0 43 -9 35 Z" fill="#FF8AA6"/>
+      <!-- Front Black Bob Hair & Bangs -->
+      <path d="M-56 4 C-60 -38, -34 -62, 0 -62 C34 -62, 60 -38, 56 4 C52 -15, 44 -25, 34 -28 C26 -19, 13 -15, 4 -23 C-4 -15, -21 -13, -34 -26 C-44 -20, -52 -11, -56 4 Z" fill="url(#hairGrad)"/>
+      <!-- Hair Sheen -->
+      <path d="M-32 -40 Q-10 -52 15 -44 Q6 -36 -13 -36 Q-23 -36 -32 -40 Z" fill="#6A5562" opacity="0.55"/>
+      <!-- Tiny Bright Yellow Star Hairclip -->
+      <g transform="translate(28, -30) rotate(12)">
+        <path d="M0 -10.5 L3 -3.5 L10.5 -3 L4.8 1.8 L6.5 9.2 L0 5.4 L-6.5 9.2 L-4.8 1.8 L-10.5 -3 L-3 -3.5 Z" fill="#F2AE1C" transform="translate(1, 1.5)"/>
+        <path d="M0 -10.5 L3 -3.5 L10.5 -3 L4.8 1.8 L6.5 9.2 L0 5.4 L-6.5 9.2 L-4.8 1.8 L-10.5 -3 L-3 -3.5 Z" fill="url(#starClipGrad)"/>
+        <circle cx="-1.5" cy="-2.4" r="2" fill="#FFFBE0" opacity="0.85"/>
+      </g>
+    </g>
+
+    <!-- Clear Glossy Bubble Helmet Front Glass -->
+    <circle cx="0" cy="-52" r="78" fill="url(#helmetGlass)"/>
+    <path d="M-50 -90 Q-30 -116 6 -116 Q-16 -102 -36 -80 Q-44 -74 -50 -90 Z" fill="#FFFFFF" opacity="0.68"/>
+    <ellipse cx="46" cy="-16" rx="7.5" ry="17" transform="rotate(24 46 -16)" fill="#FFFFFF" opacity="0.38"/>
+  </g>
+</svg>

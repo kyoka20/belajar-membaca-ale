@@ -765,11 +765,12 @@ function arenaStart(q){
   else if(q.arena==='bal')deco='<span class="cloud" style="top:12%">☁️</span><span class="cloud" style="top:40%;animation-delay:-9s">☁️</span>';
   else deco='<span class="cloud" style="top:20%;animation-duration:24s">🌈</span>';
   el.innerHTML=deco+`<div class="prog" id="prog"></div>`;
-  AR={q,items:[],hits:0,last:0,prev:0,raf:0,done:false,W:el.clientWidth,H:el.clientHeight,el};
+  AR={q,items:[],hits:0,last:0,prev:0,raf:0,done:false,W:el.clientWidth||320,H:el.clientHeight||360,el};
   updProg();
   for(let i=0;i<(q.arena==='fish'?2:q.arena==='nyam'?4:3);i++)spawn(i===0,i);
   AR.raf=requestAnimationFrame(loop);
 }
+window.addEventListener('resize',()=>{if(AR&&AR.el){AR.W=AR.el.clientWidth||AR.W;AR.H=AR.el.clientHeight||AR.H;}});
 function updProg(){const p=document.getElementById('prog');if(!p||!AR)return;
   if(AR.q.arena==='nyam'){p.innerHTML=`<span class="nbar"><i style="width:${AR.hits/AR.q.need*100}%"></i></span><b>${AR.hits}/${AR.q.need}</b>`;return;}
   p.innerHTML=[...Array(AR.q.need)].map((_,i)=>i<AR.hits?'<span class="got">⭐</span>':'☆').join(' ');}
@@ -819,7 +820,6 @@ function place(it){
 function loop(ts){
   if(!AR||AR.done)return;
   const dt=Math.min(.05,AR.prev?(ts-AR.prev)/1000:0);AR.prev=ts;
-  AR.W=AR.el.clientWidth||AR.W;AR.H=AR.el.clientHeight||AR.H;
   for(const it of AR.items){if(it.dead)continue;it.t+=dt;
     if(AR.q.arena==='nyam'){const o=moveMos(it,dt);place(it);if(o){it.dead=true;it.n.remove();}continue;}
     it.x+=it.vx*dt;it.y+=it.vy*dt;place(it);
@@ -939,7 +939,7 @@ function makeQ(){
   if(mode==='astronot'){
     const letters=[...new Set(pool().map(l=>l[0]))];const L=pickL(letters);
     const others=letters.filter(x=>x!==L);const item=rnd(itemsOf(L));
-    return {L,astro:true,waves:3,perWave:4,others,planetIdx:astroPlanetIdx,item,cls:'astro',
+    return {L,astro:true,waves:2,perWave:3,others,planetIdx:astroPlanetIdx,item,cls:'astro',
       ask:'Astronot Ale! Cari bintang huruf…',target:L,
       speak:`Astronot Ale! Ayo terbang bebas di galaksi! Cari bintang huruf ${NAMA[L]}!`,opts:[],ans:L,
       win:`Hore! Roket Astronot Ale meluncur! Ale pintar sekali!`,obj:{e:item.e,w:item.w}};
@@ -1012,7 +1012,9 @@ function newQ(){
         astroPlanetIdx=nextPlanet;
         const winItem=rnd(itemsOf(winL))||q.item;
         await celebrate(winL,`Hore! Roket Astronot Ale meluncur! Huruf ${NAMA[winL]}, untuk ${winItem.w}!`,{e:winItem.e,w:winItem.w},'ROKET MELUNCUR! 🚀',false);
-        if(Q===q&&!advOpen)newQ();
+        if(Q!==q||advOpen)return;
+        if(fromAdv){openAdventure(true,wasAdvFull);return;}
+        newQ();
       }
     });
     say(q.speak);
@@ -1260,10 +1262,10 @@ function buildTrace(o){
   const NOTES=[523,587,659,784,880,1047,1175,1319];
 
   let idx=0, curChar=q.chars[0], col=color(0);
-  let strokes=[], sIdx=0, sProg=0; // stroke aktif & progres 0..1
+  let strokes=[], sIdx=0;
   let drawing=false, pointerPt=null, pointerVel=0, lastPt=null, lastTime=0;
   let hue=0, lastChimeStep=-1, charDone=false, wordDone=false;
-  let demoMode=false, demoT=0, beckonT=0, celebrateT=0;
+  let demoMode=false, demoT=0, beckonT=0;
   let particles=[];
 
   function spawnBuddySpark(sym){
@@ -1318,12 +1320,12 @@ function buildTrace(o){
   }
 
   function setupChar(i){
-    idx=i;curChar=q.chars[idx];charDone=false;drawing=false;pointerPt=null;demoMode=false;celebrateT=0;
+    idx=i;curChar=q.chars[idx];charDone=false;drawing=false;pointerPt=null;demoMode=false;
     const li=LETTERS.findIndex(l=>l[0]===curChar);
     col=color(li>=0?li:idx*2+1);
     const defs=TRACE_STROKES[curChar]||TRACE_STROKES.A;
-    strokes=defs.map(pts=>({pts:resampleStroke(pts),prog:0,done:false,inkPts:[]}));
-    sIdx=0;sProg=0;lastChimeStep=-1;
+    strokes=defs.map(pts=>({pts:resampleStroke(pts),prog:0,done:false}));
+    sIdx=0;lastChimeStep=-1;
     renderWordRow();
     cv.classList.remove('slideIn');cv.offsetHeight;cv.classList.add('slideIn');
   }
@@ -1417,11 +1419,11 @@ function buildTrace(o){
     buddy.classList.remove('hop');buddy.offsetHeight;buddy.classList.add('hop');
 
     if(sIdx<strokes.length-1){
-      sIdx++;sProg=0;lastChimeStep=-1;drawing=false;pointerPt=null;updateBuddyMotion();
+      sIdx++;lastChimeStep=-1;drawing=false;pointerPt=null;updateBuddyMotion();
       return;
     }
     // Seluruh huruf selesai!
-    charDone=true;drawing=false;pointerPt=null;updateBuddyMotion();celebrateT=1;
+    charDone=true;drawing=false;pointerPt=null;updateBuddyMotion();
     for(const s of strokes){
       const m=s.pts[Math.floor(s.pts.length/2)];
       addParticles(m[0],m[1],10,true);
@@ -1583,7 +1585,6 @@ function buildTrace(o){
       const st=strokes[i];
       if(st.prog>0){
         const dynamicW=BR*(1.05-(i===sIdx&&drawing?pointerVel*0.18:0));
-        const glow=charDone?`0 0 18px ${col}`:'';
         if(charDone){cx.save();cx.shadowColor=col;cx.shadowBlur=18;}
         strokePolyline(st.pts,st.prog,dynamicW,inkStyle(i*0.33),null,1);
         if(charDone)cx.restore();
@@ -1749,8 +1750,23 @@ function openMiniGame(mId, launchedFromAdv=false, portalTitle=''){
   requestAnimationFrame(()=>targetScroll.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 
-document.getElementById('advHeroStart').onclick=()=>openAdventure(true,false);
+document.getElementById('advHeroStart').onclick=()=>openAdventure(true,true);
 document.getElementById('backAdvBtn').onclick=()=>openAdventure(true,wasAdvFull);
+const advStageEl=document.getElementById('advStage');
+if(advStageEl){
+  advStageEl.addEventListener('pointerdown',()=>{
+    const g=advStageEl.querySelector('.advGuide');
+    if(g)g.classList.add('hide');
+  },{once:true});
+}
+const advRainBtnEl=document.getElementById('advRainBtn');
+if(advRainBtnEl){
+  advRainBtnEl.onclick=(e)=>{
+    e.stopPropagation();
+    tone(784,0,.08,'triangle',.12);
+    if(window.Adventure3D&&window.Adventure3D.walkToHouse)window.Adventure3D.walkToHouse();
+  };
+}
 document.getElementById('advRepeatMission').onclick=()=>{
   const m=window.Adventure3D?window.Adventure3D.getMission():'A';
   say(`Ayo cari huruf ${NAMA[m]} di pulau!`);
@@ -1836,10 +1852,10 @@ document.getElementById('advJumpGames').onclick=()=>{
 
 /* ===== Nano Banana Pastel Event Illustration Popup & Cozy House Interior ===== */
 const EV_GLOBAL_CD=9000;
-const EV_KEY_CD={car:14000,croc:14000,zoo:40000};
+const EV_KEY_CD={car:14000,croc:14000,zoo:40000,swim:35000,zebra:28000};
 let evLastGlobalAt=0;
 const evLastKeyAt={};
-let evCloseTimer=null, evFallbackTimer=null, evSeq=0;
+let evCloseTimer=null, evFallbackTimer=null, evSlideTimer=null, evToyTimer=null, evSeq=0;
 
 function isEventPopOpen(){
   const el=document.getElementById('advEventPop');
@@ -1848,19 +1864,21 @@ function isEventPopOpen(){
 function closeEventPopup(){
   const el=document.getElementById('advEventPop');
   clearTimeout(evCloseTimer);clearTimeout(evFallbackTimer);
-  evCloseTimer=null;evFallbackTimer=null;
+  clearTimeout(evSlideTimer);clearTimeout(evToyTimer);
+  evCloseTimer=null;evFallbackTimer=null;evSlideTimer=null;evToyTimer=null;
   if(el){el.classList.remove('on');el.innerHTML='';}
 }
 function spawnEvFloat(layer,emo,count=3){
   if(!layer)return;
+  const list=Array.isArray(emo)?emo:[emo];
   for(let i=0;i<count;i++){
     const sp=document.createElement('span');
     sp.className='evFloatEmo';
-    sp.textContent=emo;
-    sp.style.left=(28+Math.random()*44)+'%';
-    sp.style.setProperty('--dx',(Math.random()*64-32)+'px');
+    sp.textContent=list[i%list.length];
+    sp.style.left=(24+Math.random()*52)+'%';
+    sp.style.setProperty('--dx',(Math.random()*70-35)+'px');
     sp.style.setProperty('--r',(Math.random()*40-20)+'deg');
-    sp.style.animationDelay=(i*0.09)+'s';
+    sp.style.animationDelay=(i*0.08)+'s';
     layer.appendChild(sp);
     setTimeout(()=>sp.remove(),1300);
   }
@@ -1870,11 +1888,11 @@ function showEventPopup(cfg){
   if(!el)return false;
   const now=Date.now();
   const isPriority=!!cfg.priority;
-  const key=cfg.key||'ev';
+  const key=cfg.key||cfg.id||'ev';
   if(!isPriority){
     if(isEventPopOpen())return false;
     if(now-evLastGlobalAt<EV_GLOBAL_CD)return false;
-    const kCd=EV_KEY_CD[key]||0;
+    const kCd=cfg.cd!=null?cfg.cd:(EV_KEY_CD[key]||0);
     if(kCd&&now-(evLastKeyAt[key]||0)<kCd)return false;
     evLastGlobalAt=now;
     evLastKeyAt[key]=now;
@@ -1884,30 +1902,44 @@ function showEventPopup(cfg){
   const lockUntil=Date.now()+1100;
   const badgeCls=cfg.badgeCls?' '+cfg.badgeCls:'';
   const btnCls=cfg.btnCls?' '+cfg.btnCls:'';
+  const slides=Array.isArray(cfg.slides)&&cfg.slides.length>1?cfg.slides:null;
+  const initBadge=slides?(slides[0].badge||cfg.badge||''):(cfg.badge||'');
+  const imgInner=slides
+    ?slides.map((s,i)=>`<img class="evImg evSlide${i===0?' on evSlideZoomA':''}" data-si="${i}" src="${s.img}" alt="">`).join('')
+    :`<img class="evImg kenburns" id="evImg" src="${cfg.img}" alt="">`;
+  const dotsHtml=slides
+    ?`<div class="evDots" id="evDots">${slides.map((_,i)=>`<button type="button" class="evDot${i===0?' on':''}" data-si="${i}" aria-label="Slide ${i+1}"></button>`).join('')}</div>`
+    :'';
   const toyHtml=cfg.toys&&cfg.toys.length
     ?`<div class="evToyRow">${cfg.toys.map((t,i)=>`<button type="button" class="evToyBtn" data-ti="${i}">${t.label}</button>`).join('')}</div>`
     :'';
+  const actHtml=cfg.showCloseBtn
+    ?`<div class="evBtnRow"><button type="button" class="evBtn${btnCls}" id="evActBtn">${cfg.btnText||'👍 Oke!'}</button><button type="button" class="evCloseBtn" id="evCloseBtn" aria-label="Tutup">✕</button></div>`
+    :`<button type="button" class="evBtn${btnCls}" id="evActBtn">${cfg.btnText||'👍 Oke!'}</button>`;
+
   el.innerHTML=`
     <div class="advEventCard">
       <div class="advEventInner">
-        <div class="evBadge${badgeCls}">${cfg.badge||''}</div>
-        <div class="evImgWrap">
-          <img class="evImg" src="${cfg.img}" alt="">
+        <div class="evBadge${badgeCls}" id="evBadge">${initBadge}</div>
+        <div class="evImgWrap${slides?' slides':''}" id="evImgWrap">
+          ${imgInner}
           <div class="evFxLayer" id="evFxLayer"></div>
         </div>
+        ${dotsHtml}
         ${toyHtml}
-        <button type="button" class="evBtn${btnCls}" id="evActBtn">${cfg.btnText||'👍 Oke!'}</button>
+        ${actHtml}
       </div>
     </div>`;
   el.classList.add('on');
 
   const fxLayer=el.querySelector('#evFxLayer');
+  const imgEl=el.querySelector('#evImg');
   if(cfg.toys&&cfg.toys.length){
     el.querySelectorAll('.evToyBtn').forEach(b=>{
       b.onclick=(e)=>{
         e.stopPropagation();
         const t=cfg.toys[+b.dataset.ti];
-        if(t&&t.onTap)t.onTap(fxLayer);
+        if(t&&t.onTap)t.onTap(fxLayer,imgEl);
       };
     });
   }
@@ -1929,12 +1961,68 @@ function showEventPopup(cfg){
       finish(true);
     };
   }
+  const closeBtn=el.querySelector('#evCloseBtn');
+  if(closeBtn){
+    closeBtn.onclick=(e)=>{
+      e.stopPropagation();
+      finish(false);
+    };
+  }
   el.onclick=(e)=>{
     if(e.target!==el)return;
     if(cfg.backdropClose===false)return;
     if(Date.now()<lockUntil)return;
     finish(false);
   };
+
+  if(slides){
+    const slideMs=cfg.slideMs||3000;
+    const badgeEl=el.querySelector('#evBadge');
+    const wrapEl=el.querySelector('#evImgWrap');
+    const slideImgs=[...el.querySelectorAll('.evSlide')];
+    const dotBtns=[...el.querySelectorAll('.evDot')];
+    let curSlide=0;
+
+    const goSlide=(idx, manual=false)=>{
+      if(done||seq!==evSeq)return;
+      clearTimeout(evSlideTimer);
+      curSlide=((idx%slides.length)+slides.length)%slides.length;
+      const s=slides[curSlide];
+      const zoomCls=curSlide%2===0?'evSlideZoomA':'evSlideZoomB';
+      slideImgs.forEach((im,k)=>{
+        im.classList.remove('on','evSlideZoomA','evSlideZoomB');
+        if(k===curSlide){
+          void im.offsetWidth;
+          im.classList.add('on',zoomCls);
+        }
+      });
+      dotBtns.forEach((d,k)=>d.classList.toggle('on',k===curSlide));
+      if(badgeEl&&s.badge){
+        badgeEl.textContent=s.badge;
+        badgeEl.classList.remove('pop');void badgeEl.offsetWidth;badgeEl.classList.add('pop');
+      }
+      if(manual)tone(720+curSlide*120,0,.07,'triangle',.1);
+      if(s.speak)say(s.speak);
+      if(curSlide<slides.length-1){
+        evSlideTimer=setTimeout(()=>goSlide(curSlide+1,false),slideMs);
+      }
+    };
+
+    if(wrapEl){
+      wrapEl.onclick=(e)=>{
+        e.stopPropagation();
+        goSlide(curSlide+1,true);
+      };
+    }
+    dotBtns.forEach(d=>{
+      d.onclick=(e)=>{
+        e.stopPropagation();
+        goSlide(+d.dataset.si,true);
+      };
+    });
+    goSlide(0,false);
+    return true;
+  }
 
   const sp=cfg.speak?say(cfg.speak):cfg.speakPromise;
   if(cfg.autoClose!==false){
@@ -1959,6 +2047,21 @@ function openCozyHouseModal(isRaining){
     tone(659,0,.11,'triangle',.12);tone(880,.09,.16,'triangle',.12);
   }
   let lastToySay=0;
+  const swapHouseImg=(imgEl, src, animCls)=>{
+    if(!imgEl)return;
+    clearTimeout(evToyTimer);
+    imgEl.classList.remove('kenburns','evSwapPop','evSwapHug');
+    imgEl.src=src;
+    void imgEl.offsetWidth;
+    imgEl.classList.add(animCls);
+    evToyTimer=setTimeout(()=>{
+      if(!imgEl.isConnected)return;
+      imgEl.classList.remove('evSwapPop','evSwapHug');
+      imgEl.src='images/events/ev_home.jpg';
+      void imgEl.offsetWidth;
+      imgEl.classList.add('kenburns');
+    },3200);
+  };
   showEventPopup({
     key:'home',
     priority:true,
@@ -1972,20 +2075,22 @@ function openCozyHouseModal(isRaining){
     toys:[
       {
         label:'🥛 Susu',
-        onTap:(fx)=>{
+        onTap:(fx,imgEl)=>{
+          swapHouseImg(imgEl,'images/events/ev_home_milk.svg','evSwapPop');
           sfx('drink');
-          spawnEvFloat(fx,'💖',4);
+          spawnEvFloat(fx,['💖','🥛','✨'],6);
           const now=Date.now();
-          if(now-lastToySay>1500){lastToySay=now;say('Nyam nyam, susu hangat!');}
+          if(now-lastToySay>1200){lastToySay=now;say('Nyam nyam, susu hangat!');}
         }
       },
       {
         label:'🧸 Peluk',
-        onTap:(fx)=>{
+        onTap:(fx,imgEl)=>{
+          swapHouseImg(imgEl,'images/events/ev_home_hug.svg','evSwapHug');
           tone(659,0,.11,'sine',.12);tone(880,.09,.15,'sine',.12);tone(1047,.18,.22,'sine',.1);
-          spawnEvFloat(fx,'✨',4);
+          spawnEvFloat(fx,['💖','🧸','🌟'],6);
           const now=Date.now();
-          if(now-lastToySay>1500){lastToySay=now;say('Peluk boneka lucu!');}
+          if(now-lastToySay>1200){lastToySay=now;say('Peluk boneka lucu!');}
         }
       }
     ],
@@ -2057,7 +2162,15 @@ if(window.Adventure3D){
       },
       onPondSplash:()=>{
         for(let i=0;i<5;i++)tone(650+i*110,i*.06,.08,'sine',.1);
-        say('Byur! Lihat Ale, ikan-ikan senang melompat di kolam!');
+        showEventPopup({
+          id:'swim',
+          badge:'🐟 Berenang & Ikan!',
+          badgeCls:'rain',
+          img:'images/events/ev_swim.svg',
+          btnText:'💦 Seru!',
+          btnCls:'blue',
+          speak:'Byur! Ale berenang sama ikan-ikan!'
+        });
       },
       onSwampWarn:()=>{
         if(showEventPopup({
@@ -2086,8 +2199,10 @@ if(window.Adventure3D){
         }
       },
       onRainStart:()=>{
+        document.getElementById('advRainBtn')?.classList.add('on');
         if(showEventPopup({
           key:'rain',
+          priority:true,
           badge:'🌧️ Hujan! Ke Rumah!',
           badgeCls:'rain',
           img:'images/events/ev_rain.jpg',
@@ -2101,8 +2216,29 @@ if(window.Adventure3D){
           sfx('rain');
         }
       },
+      onRainSoaked:()=>{
+        if(showEventPopup({
+          key:'soaked',
+          priority:true,
+          badge:'🌧️ Ale Kehujanan!',
+          badgeCls:'rain',
+          img:'images/events/ev_soaked.jpg',
+          btnText:'🏠 Lari ke Rumah!',
+          btnCls:'blue',
+          speak:'Hatsyi! Ale kehujanan! Ayo cepat berteduh ke rumah!',
+          onAction:()=>{
+            if(window.Adventure3D&&window.Adventure3D.walkToHouse)window.Adventure3D.walkToHouse();
+          }
+        })){
+          sfx('rain');
+        }
+      },
       onRainEnd:(sheltered)=>{
-        if(!sheltered){
+        document.getElementById('advRainBtn')?.classList.remove('on');
+        if(sheltered){
+          say('Hujan sudah reda! Lihat, ada pelangi!');
+          triggerRainbowShow(false);
+        }else{
           say('Hujan sudah reda! Matahari muncul lagi!');
         }
       },
@@ -2123,7 +2259,36 @@ if(window.Adventure3D){
       },
       onZebraSafe:()=>{
         addStar(1);tada();confetti();
-        say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
+        if(!showEventPopup({
+          id:'zebra',
+          badge:'🦓 Pintar! Zebra Cross!',
+          badgeCls:'zoo',
+          img:'images/events/ev_zebra.svg',
+          btnText:'⭐ Hebat!',
+          speak:'Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!'
+        })){
+          say('Pintar, Ale! Menyeberang di zebra cross dengan aman! Dapat bintang!');
+        }
+      },
+      onRocketLaunchpad:()=>{
+        tone(523,0,.1,'triangle',.12);tone(659,.08,.1,'triangle',.12);tone(784,.16,.14,'triangle',.12);tone(1047,.26,.22,'triangle',.12);
+        showEventPopup({
+          key:'rocket',
+          priority:true,
+          autoClose:false,
+          noLock:true,
+          slideMs:3000,
+          showCloseBtn:true,
+          badgeCls:'gold',
+          btnCls:'gold',
+          btnText:'👨‍🚀 Main Astronot!',
+          slides:[
+            {img:'images/events/ev_rocket_1.svg', badge:'🚀 Siap ke Bulan!',   speak:'Wah, Roket Astronot Ale! Tiga, dua, satu!'},
+            {img:'images/events/ev_rocket_2.svg', badge:'✨ Meluncur! Wush!',  speak:'Wush! Roket meluncur tinggi ke langit!'},
+            {img:'images/events/ev_rocket_3.svg', badge:'🌕 Sampai di Bulan!', speak:'Hore! Astronot Ale sampai di Bulan!'}
+          ],
+          onAction:()=>openMiniGame('astronot',true,'Galaksi Ale')
+        });
       },
       onTreasureStart:(firstPt)=>{
         updMapBtn();
@@ -2224,7 +2389,7 @@ function showRest(){
   arenaStop();
   if(typeof closeEventPopup==='function')closeEventPopup();
   window.Adventure3D&&window.Adventure3D.stop();
-  try{speechSynthesis.cancel()}catch(e){}
+  stopSpeak();
   document.getElementById('restImg').src=aleImg();
   const got=Math.max(0,stars-sessStars);
   document.getElementById('restStars').textContent=got>0?`Hebat! Dapat ${got} ⭐ di sesi ini!`:`Total ⭐ ${stars} bintang!`;
@@ -2388,6 +2553,10 @@ if(musOn)document.addEventListener('pointerdown',()=>{if(musOn)musStart();},{onc
 
 /* ===== Peta Harta Karun Interaktif (Visual, Hidup & Super Fun tanpa banyak tulisan!) ===== */
 let tMapRaf=0, tMapFx=[], tMapPops=[], tMapBounces={}, tMapAleImg=null, tMapLastSay=0;
+const tMapModalEl=document.getElementById('tMapModal');
+const tMapCvEl=document.getElementById('tMapCanvas');
+const tMapCtx=tMapCvEl?tMapCvEl.getContext('2d'):null;
+let tMapOceanGrad=null, tMapOceanSize=0;
 (function(){const im=new Image();im.onload=()=>{tMapAleImg=im;};im.src='images/ale.jpg';})();
 
 function tMapSay(txt){
@@ -2427,22 +2596,24 @@ function tMapPop(x,y,emo){
   tMapPops.push({x,y,emo,life:0.95,max:0.95});
 }
 function drawTreasureMap(){
-  const modal=document.getElementById('tMapModal');
-  const cv=document.getElementById('tMapCanvas');
-  if(!modal||!modal.classList.contains('on')||!cv||!window.Adventure3D)return;
+  if(!tMapModalEl||!tMapModalEl.classList.contains('on')||!tMapCvEl||!tMapCtx||!window.Adventure3D)return;
   const st=window.Adventure3D.getTreasureState();
-  const ctx=cv.getContext('2d');
-  const S=cv.width, R=S*0.43, k=R/st.worldR, cx=S/2, cy=S/2;
+  const ctx=tMapCtx;
+  const S=tMapCvEl.width, R=S*0.43, k=R/st.worldR, cx=S/2, cy=S/2;
   const toXY=(wx,wz)=>[cx+wx*k, cy+wz*k];
   const now=performance.now();
   const t=now*0.004;
   const dt=0.016;
 
-  // Lautan biru cerah berombak hidup
+  // Lautan biru cerah berombak hidup (gradient di-cache!)
   ctx.clearRect(0,0,S,S);
-  const og=ctx.createRadialGradient(cx,cy,R*0.55,cx,cy,S*0.7);
-  og.addColorStop(0,'#9CE4FF');og.addColorStop(1,'#4EB8F0');
-  ctx.fillStyle=og;ctx.fillRect(0,0,S,S);
+  if(!tMapOceanGrad||tMapOceanSize!==S){
+    tMapOceanSize=S;
+    const og=ctx.createRadialGradient(cx,cy,R*0.55,cx,cy,S*0.7);
+    og.addColorStop(0,'#9CE4FF');og.addColorStop(1,'#4EB8F0');
+    tMapOceanGrad=og;
+  }
+  ctx.fillStyle=tMapOceanGrad;ctx.fillRect(0,0,S,S);
 
   // Ombak animasi halus
   ctx.strokeStyle='rgba(255,255,255,0.52)';ctx.lineWidth=2.4;ctx.lineCap='round';
@@ -2498,6 +2669,15 @@ function drawTreasureMap(){
     {id:'home',  x:hx, y:hy, emo:'🏠', sz:23},
     {id:'zebra', x:cx, y:ry, emo:'🦓', sz:18}
   ];
+  if(st.rocketPad&&typeof st.rocketPad.x==='number'){
+    const [rkx,rky]=toXY(st.rocketPad.x,st.rocketPad.z);
+    ctx.save();
+    ctx.beginPath();ctx.arc(rkx,rky,14,0,Math.PI*2);
+    ctx.fillStyle='rgba(254,240,138,0.88)';ctx.fill();
+    ctx.lineWidth=2.2;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.restore();
+    landmarks.push({id:'rocket', x:rkx, y:rky, emo:'🚀', sz:22});
+  }
   ctx.textAlign='center';ctx.textBaseline='middle';
   landmarks.forEach(lm=>{
     const b=tMapBounces[lm.id]||0;
@@ -2627,19 +2807,22 @@ function drawTreasureMap(){
   ctx.restore();
 
   // Partikel percikan & emoji melayang saat peta diketuk!
-  for(const f of tMapFx){
-    f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;
-    ctx.save();ctx.globalAlpha=Math.max(0,f.life/f.max);ctx.fillStyle=f.col;
-    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.restore();
+  if(tMapFx.length){
+    for(const f of tMapFx){
+      f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;
+      ctx.save();ctx.globalAlpha=Math.max(0,f.life/f.max);ctx.fillStyle=f.col;
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+    tMapFx=tMapFx.filter(f=>f.life>0);
   }
-  tMapFx=tMapFx.filter(f=>f.life>0);
-
-  for(const p of tMapPops){
-    p.y-=38*dt;p.life-=dt;
-    ctx.save();ctx.globalAlpha=Math.min(1,p.life/0.35);
-    ctx.font='28px sans-serif';ctx.fillText(p.emo,p.x,p.y);ctx.restore();
+  if(tMapPops.length){
+    for(const p of tMapPops){
+      p.y-=38*dt;p.life-=dt;
+      ctx.save();ctx.globalAlpha=Math.min(1,p.life/0.35);
+      ctx.font='28px sans-serif';ctx.fillText(p.emo,p.x,p.y);ctx.restore();
+    }
+    tMapPops=tMapPops.filter(p=>p.life>0);
   }
-  tMapPops=tMapPops.filter(p=>p.life>0);
 
   tMapRaf=requestAnimationFrame(drawTreasureMap);
 }
@@ -2728,6 +2911,9 @@ document.getElementById('tMapCanvas').addEventListener('pointerdown',(e)=>{
     {id:'home',  xy:toXY(house.x,house.z),       emo:'🏠', speak:'Rumah Ale!',           sfx:'gift'},
     {id:'zebra', xy:toXY(0,st.roadZ),            emo:'🦓', speak:'Zebra cross!',         sfx:'music'}
   ];
+  if(st.rocketPad&&typeof st.rocketPad.x==='number'){
+    lms.push({id:'rocket', xy:toXY(st.rocketPad.x,st.rocketPad.z), emo:'🚀', speak:'Roket Astronot Ale!', sfx:'magic'});
+  }
   for(const lm of lms){
     if(Math.hypot(mx-lm.xy[0],my-lm.xy[1])<34){
       tMapBounces[lm.id]=1;
@@ -2764,8 +2950,10 @@ function triggerRainbowShow(withVoice=true){
   const el=document.getElementById('rainbowShow');
   if(!el||rbActive)return;
   if(document.getElementById('rest')?.classList.contains('on'))return;
-  if(document.getElementById('setModal')?.classList.contains('on'))return;
+  if(document.getElementById('settingsModal')?.classList.contains('on'))return;
   if(document.getElementById('pinModal')?.classList.contains('on'))return;
+  if(withVoice&&document.getElementById('advEventPop')?.classList.contains('on'))return;
+  if(document.getElementById('astroFull'))return;
   rbActive=true;
   clearTimeout(rbHideT);
   const bands=[

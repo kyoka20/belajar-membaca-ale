@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v19';
+const CACHE_NAME = 'ale-membaca-v20';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -15,9 +15,17 @@ const STATIC_ASSETS = [
   './images/events/ev_car.jpg',
   './images/events/ev_croc.jpg',
   './images/events/ev_rain.jpg',
+  './images/events/ev_soaked.jpg',
   './images/events/ev_home.jpg',
   './images/events/ev_treasure.jpg',
-  './images/events/ev_zoo.jpg'
+  './images/events/ev_zoo.jpg',
+  './images/events/ev_home_milk.svg',
+  './images/events/ev_home_hug.svg',
+  './images/events/ev_swim.svg',
+  './images/events/ev_zebra.svg',
+  './images/events/ev_rocket_1.svg',
+  './images/events/ev_rocket_2.svg',
+  './images/events/ev_rocket_3.svg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -41,7 +49,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isHeavyStatic = /\.(jpg|jpeg|png|webp)$/i.test(url.pathname) || url.pathname.endsWith('three.min.js');
+  const isHeavyStatic = /\.(jpg|jpeg|png|webp|svg)$/i.test(url.pathname) || url.pathname.endsWith('three.min.js');
 
   if (isHeavyStatic) {
     // Cache-first for images & three.min.js (fast + offline)
