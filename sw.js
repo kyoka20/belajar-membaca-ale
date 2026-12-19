@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v21';
+const CACHE_NAME = 'ale-membaca-v22';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,13 @@ const STATIC_ASSETS = [
   './images/events/ev_rain.jpg',
   './images/events/ev_soaked.jpg',
   './images/events/ev_home.jpg',
-  './images/events/ev_home_alt.jpg',
+  './images/events/ev_home_milk.jpg',
+  './images/events/ev_home_hug.jpg',
+  './images/events/ev_swim.jpg',
+  './images/events/ev_zebra.jpg',
+  './images/events/ev_rocket_1.jpg',
+  './images/events/ev_rocket_2.jpg',
+  './images/events/ev_rocket_3.jpg',
   './images/events/ev_treasure.jpg',
   './images/events/ev_zoo.jpg'
 ];
