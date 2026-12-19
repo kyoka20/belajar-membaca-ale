@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ale-membaca-v18';
+const CACHE_NAME = 'ale-membaca-v19';
 const STATIC_ASSETS = [
   './',
   './index.html',

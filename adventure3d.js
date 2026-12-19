@@ -131,6 +131,102 @@
   let windmillBlades = null, balloonGroup = null;
   let clockT = 0, prevTs = 0, stepSoundT = 0, dustT = 0;
 
+  // 3D Spatial Audio + Doppler Engine untuk Mobil & Motor (menempel di kendaraan!)
+  const MAX_HEAR_DIST = 30;
+  let vehAudio = null;
+  function initVehAudio(){
+    if (vehAudio) return vehAudio;
+    let ac = null;
+    try { ac = typeof window.getAC === 'function' ? window.getAC() : null; } catch(e){}
+    if (!ac) return null;
+    if (ac.state === 'suspended') return null;
+    try {
+      const master = ac.createGain();
+      master.gain.value = 0;
+      master.connect(ac.destination);
+      const voices = [0, 1].map(() => {
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const flt  = ac.createBiquadFilter();
+        const gain = ac.createGain();
+        const pan  = ac.createStereoPanner ? ac.createStereoPanner() : null;
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.value = 95;
+        osc2.frequency.value = 48;
+        flt.type = 'lowpass';
+        flt.frequency.value = 280;
+        flt.Q.value = 2.2;
+        gain.gain.value = 0;
+        osc1.connect(flt);
+        osc2.connect(flt);
+        flt.connect(gain);
+        if (pan) { gain.connect(pan); pan.connect(master); }
+        else { gain.connect(master); }
+        osc1.start();
+        osc2.start();
+        return { osc1, osc2, flt, gain, pan };
+      });
+      vehAudio = { ac, master, voices };
+      return vehAudio;
+    } catch(e) { return null; }
+  }
+  function muteVehAudio(){
+    if (!vehAudio) return;
+    try {
+      const t = vehAudio.ac.currentTime;
+      vehAudio.master.gain.setTargetAtTime(0, t, 0.08);
+      vehAudio.voices.forEach(v => v.gain.gain.setTargetAtTime(0, t, 0.08));
+    } catch(e){}
+  }
+  function updateVehSpatialAudio(){
+    if (!active || inHouse || document.hidden || !vehicles.length) { muteVehAudio(); return; }
+    const va = initVehAudio();
+    if (!va || va.ac.state !== 'running') return;
+    const t = va.ac.currentTime;
+    va.master.gain.setTargetAtTime(1, t, 0.09);
+
+    // Ambil 2 kendaraan terdekat dari posisi Ale untuk audio spasial stereo + Doppler
+    const ranked = vehicles
+      .map(v => ({ v, dx: v.x - ale.x, dz: v.lane - ale.z, d: Math.hypot(v.x - ale.x, v.lane - ale.z) }))
+      .sort((a, b) => a.d - b.d);
+
+    for (let i = 0; i < va.voices.length; i++) {
+      const voice = va.voices[i];
+      const item = ranked[i];
+      if (!item || item.d >= MAX_HEAR_DIST) {
+        voice.gain.gain.setTargetAtTime(0, t, 0.12);
+        continue;
+      }
+      const { v, dx, d } = item;
+      // Redaman jarak (kuadrat halus): makin dekat makin jelas, makin jauh makin samar
+      const norm = Math.max(0, 1 - d / MAX_HEAR_DIST);
+      const vol = norm * norm * (v.kind === 'moto' ? 0.068 : 0.082) * (v.brakeT > 0 ? 0.35 : 1);
+
+      // Efek Doppler: mendekat -> nada sedikit naik, menjauh -> nada turun
+      const vx = v.brakeT > 0 ? 0 : (v.dir * v.spd);
+      const closing = d > 0.2 ? -(dx * vx) / d : 0; // + mendekat, - menjauh
+      const doppler = Math.max(0.84, Math.min(1.18, 1 + closing * 0.022));
+
+      const baseFreq = v.kind === 'moto' ? 148 : 88;
+      const idleMod = v.brakeT > 0 ? 0.72 : (1 + Math.sin(clockT * 9 + i) * 0.025);
+      const freq = baseFreq * doppler * idleMod;
+
+      // Filter lowpass: dari jauh terdengar teredam (muffled), saat dekat terdengar lebih terang
+      const cutoff = (v.kind === 'moto' ? 260 : 190) + norm * norm * (v.kind === 'moto' ? 920 : 620);
+
+      // Stereo panning kiri-kanan relatif terhadap Ale
+      const panVal = Math.max(-0.92, Math.min(0.92, dx / 13));
+
+      voice.osc1.frequency.setTargetAtTime(freq, t, 0.06);
+      voice.osc2.frequency.setTargetAtTime(freq * 0.5, t, 0.06);
+      voice.flt.frequency.setTargetAtTime(cutoff, t, 0.08);
+      voice.gain.gain.setTargetAtTime(vol, t, 0.08);
+      if (voice.pan) voice.pan.pan.setTargetAtTime(panVal, t, 0.07);
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) muteVehAudio(); });
+
   // Fallback 2D canvas
   let fbCanvas = null, fbCtx = null;
 
@@ -1798,6 +1894,7 @@
       v.mesh.position.x = v.x;
       v.mesh.position.y = Math.sin(clockT * 14 + v.x) * 0.03;
     }
+    updateVehSpatialAudio();
 
     if (!blocked) {
       const curSide = ale.z < ROAD_Z - ROAD_HALF_W - 0.3 ? -1 : (ale.z > ROAD_Z + ROAD_HALF_W + 0.3 ? 1 : 0);
@@ -2274,6 +2371,7 @@
     },
     stop(){
       active = false;
+      muteVehAudio();
       cancelAnimationFrame(rafId);
       ale.tx = null; ale.tz = null;
       if (ale.nearPortal) {
