@@ -1851,8 +1851,8 @@ document.getElementById('advJumpGames').onclick=()=>{
 };
 
 /* ===== Nano Banana Pastel Event Illustration Popup & Cozy House Interior ===== */
-const EV_GLOBAL_CD=4500;
-const EV_KEY_CD={car:12000,moto:12000,croc:14000,zoo:45000,swim:35000,zebra:28000,rainbow:25000,trampoline:30000,cicak:28000};
+const EV_GLOBAL_CD=12000;
+const EV_KEY_CD={car:14000,moto:14000,croc:16000,zoo:60000,swim:45000,zebra:32000,rainbow:30000,trampoline:40000,cicak:35000};
 const ZOO_ANIMAL_EV={
   elephant:{img:'images/events/ev_zoo_elephant.jpg', badge:'🐘 Gajah · Huruf G!',   btn:'💦 Seru!'},
   giraffe: {img:'images/events/ev_zoo_giraffe.jpg',  badge:'🦒 Jerapah · Huruf J!', btn:'🌿 Lucu!'},
@@ -2175,13 +2175,14 @@ if(window.Adventure3D){
         const sp=say(`Wah, harta karun! Huruf ${NAMA[entry[0]]}, untuk ${w}!`);
         showAdvCartoonCard(entry[0], w, e, colHex, '+3 ⭐ PETI!', 'Harta Karun! 🎁✨', sp);
       },
-      onGreetAnimal:(def)=>{
+      onGreetAnimal:(def, opts)=>{
         tone(660,0,.09,'triangle',.12);tone(880,.08,.12,'triangle',.12);
+        const allowPopup = !(opts && opts.allowPopup === false);
         const zEv=def&&def.inZoo?ZOO_ANIMAL_EV[def.kind]:null;
         if(zEv){
-          if(!showEventPopup({
+          if(!allowPopup || !showEventPopup({
             key:'zoo_'+def.kind,
-            cd:24000,
+            cd:45000,
             badge:zEv.badge,
             badgeCls:'zoo',
             img:zEv.img,

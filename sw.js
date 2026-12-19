@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ale-membaca-v23';
-const STATIC_ASSETS = [
+const CACHE_NAME = 'ale-membaca-v24';
+const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
@@ -9,9 +9,16 @@ const STATIC_ASSETS = [
   './three.min.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './images/ale.jpg',
+  './images/biomes/zoo_gate_sign.jpg',
+  './images/biomes/grass_tile.jpg',
+  './images/biomes/walkway_tile.jpg',
+  './images/biomes/savanna_tile.jpg',
+  './images/biomes/ice_tile.jpg'
+];
+const EXTRA_ASSETS = [
+  './icons/icon-512.png',
   './images/events/ev_car.jpg',
   './images/events/ev_moto.jpg',
   './images/events/ev_croc.jpg',
@@ -42,7 +49,11 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((c) => c.addAll(STATIC_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((c) =>
+      c.addAll(CORE_ASSETS)
+        .catch(() => Promise.allSettled(CORE_ASSETS.map((u) => c.add(u))))
+        .then(() => Promise.allSettled(EXTRA_ASSETS.map((u) => c.add(u))))
+    )
   );
   self.skipWaiting();
 });
